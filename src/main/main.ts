@@ -1,11 +1,14 @@
+import fs from "node:fs";
 import path from "node:path";
-import { app, BrowserWindow, ipcMain, Menu, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from "electron";
 import * as handlers from "./ipc/handlers";
 import {
   createBackupIfExists,
   disconnectPrisma,
   getDatabasePaths,
+  getLatestBackupPath,
   getPrismaClient,
+  isDatabaseOpenOrCorruptionError,
   restoreLatestBackup
 } from "./db/prisma";
 import { PrismaAuditService } from "./services/auditService";
@@ -13,6 +16,7 @@ import { PrismaBankAccountService } from "./services/bankAccountService";
 import { PrismaEntryService } from "./services/entryService";
 import { PrismaExportService } from "./services/exportService";
 import { PrismaImportService } from "./services/importService";
+import { SettingsService } from "./services/settingsService";
 import { PrismaTitleService } from "./services/titleService";
 
 let mainWindow: BrowserWindow | null = null;
@@ -53,6 +57,26 @@ app.whenReady().then(async () => {
     return backupsPath;
   });
 
+  ipcMain.handle("app:exportBackup", async () => {
+    createBackupIfExists();
+    const latest = getLatestBackupPath();
+    if (!latest) {
+      return null;
+    }
+    const result = await dialog.showSaveDialog({
+      title: "Exportar backup",
+      defaultPath: path.basename(latest),
+      filters: [{ name: "SQLite", extensions: ["db"] }]
+    });
+
+    if (result.canceled || !result.filePath) {
+      return null;
+    }
+
+    fs.copyFileSync(latest, result.filePath);
+    return result.filePath;
+  });
+
   ipcMain.handle("app:restoreLatestBackup", async () => {
     const restored = restoreLatestBackup();
     if (restored) {
@@ -66,13 +90,16 @@ app.whenReady().then(async () => {
   try {
     prisma = await getPrismaClient();
   } catch (error) {
-    createMainWindow();
-    mainWindow?.webContents.once("did-finish-load", () => {
-      mainWindow?.webContents.send("app:db-issue", {
-        message: "Banco corrompido ou inacessivel. Restaurar ultimo backup?"
+    if (isDatabaseOpenOrCorruptionError(error)) {
+      createMainWindow();
+      mainWindow?.webContents.once("did-finish-load", () => {
+        mainWindow?.webContents.send("DB_CORRUPTED", {
+          message: "Banco corrompido ou inacessivel. Restaurar ultimo backup?"
+        });
       });
-    });
-    return;
+      return;
+    }
+    throw error;
   }
 
   const titleService = new PrismaTitleService(prisma);
@@ -81,6 +108,7 @@ app.whenReady().then(async () => {
   const auditService = new PrismaAuditService(prisma);
   const importService = new PrismaImportService(prisma);
   const exportService = new PrismaExportService(prisma);
+  const settingsService = new SettingsService();
 
   const registerIpcHandlers =
     handlers.registerIpcHandlers ?? (handlers as { default?: typeof handlers.registerIpcHandlers }).default;
@@ -94,7 +122,8 @@ app.whenReady().then(async () => {
     bankAccountService,
     auditService,
     importService,
-    exportService
+    exportService,
+    settingsService
   });
 
   createMainWindow();

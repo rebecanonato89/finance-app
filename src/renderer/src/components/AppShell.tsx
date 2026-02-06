@@ -21,11 +21,14 @@ import {
   Brightness7,
   FileDownload,
   FileUpload,
+  History,
   Menu,
-  ReceiptLong
+  ReceiptLong,
+  SettingsOutlined
 } from "@mui/icons-material";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "@mui/material/styles";
+import { GlobalBanners } from "../app/GlobalBanners";
 
 const drawerWidth = 240;
 
@@ -44,14 +47,37 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
   const location = useLocation();
 
   const navItems = [
-    { label: "Titulos", icon: <ReceiptLong />, path: "/" },
+    { label: "Títulos", icon: <ReceiptLong />, path: "/" },
     { label: "Importar", icon: <FileUpload />, path: "/import" },
     { label: "Exportar", icon: <FileDownload />, path: "/export" },
     { label: "Contas", icon: <AccountBalance />, path: "/bank-accounts" }
   ];
+  const historyItem = { label: "Históricos", icon: <History />, path: "/history" };
+  const settingsItem = { label: "Configurações", icon: <SettingsOutlined />, path: "/settings" };
+  const [now, setNow] = React.useState(() => new Date());
+
+  React.useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60 * 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const listItemSx = {
+    color: "text.secondary",
+    "& .MuiListItemIcon-root": {
+      color: "inherit"
+    },
+    "&.Mui-selected": {
+      color: theme.palette.primary.main,
+      backgroundColor: theme.palette.action.selected,
+      fontWeight: 600
+    },
+    "&.Mui-selected:hover": {
+      backgroundColor: theme.palette.action.selected
+    }
+  };
 
   const drawer = (
-    <Box>
+    <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <Box sx={{ p: 2 }}>
         <Typography variant="h6" fontWeight={700}>
           Financeiro
@@ -61,7 +87,7 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
         </Typography>
       </Box>
       <Divider />
-      <List>
+      <List sx={{ flexGrow: 1 }}>
         {navItems.map((item) => (
           <ListItemButton
             key={item.path}
@@ -70,12 +96,43 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
               navigate(item.path);
               setMobileOpen(false);
             }}
+            sx={listItemSx}
           >
             <ListItemIcon>{item.icon}</ListItemIcon>
             <ListItemText primary={item.label} />
           </ListItemButton>
         ))}
       </List>
+      <Divider />
+      <List>
+        <ListItemButton
+          selected={location.pathname === historyItem.path}
+          onClick={() => {
+            navigate(historyItem.path);
+            setMobileOpen(false);
+          }}
+          sx={listItemSx}
+        >
+          <ListItemIcon>{historyItem.icon}</ListItemIcon>
+          <ListItemText primary={historyItem.label} />
+        </ListItemButton>
+        <ListItemButton
+          selected={location.pathname === settingsItem.path}
+          onClick={() => {
+            navigate(settingsItem.path);
+            setMobileOpen(false);
+          }}
+          sx={listItemSx}
+        >
+          <ListItemIcon>{settingsItem.icon}</ListItemIcon>
+          <ListItemText primary={settingsItem.label} />
+        </ListItemButton>
+      </List>
+      <Box sx={{ px: 2, pb: 2 }}>
+        <Typography variant="caption" color="text.secondary">
+          {now.toLocaleDateString("pt-BR")} {now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+        </Typography>
+      </Box>
     </Box>
   );
 
@@ -100,7 +157,7 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
             <Menu />
           </IconButton>
           <Badge color="secondary" variant="dot">
-            <Typography variant="h6">Titulos</Typography>
+            <Typography variant="h6">Títulos</Typography>
           </Badge>
           <Box
             sx={{
@@ -114,7 +171,7 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
             }}
           >
             <InputBase
-              placeholder="Buscar por nome, doc ou historico"
+              placeholder="Buscar por nome, doc ou histórico"
               value={searchText}
               onChange={(event) => onSearchChange(event.target.value)}
               fullWidth
@@ -156,6 +213,7 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
           backgroundColor: theme.palette.background.default
         }}
       >
+        <GlobalBanners />
         <Outlet context={{ searchText }} />
       </Box>
     </Box>

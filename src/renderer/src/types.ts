@@ -10,6 +10,8 @@ export type {
   Entry,
   BankAccount,
   AuditLog,
+  AuditLogPage,
+  AuditLogQuery,
   CreateTitleDto,
   CreateEntryDto,
   CreateBankAccountDto,
@@ -17,5 +19,8 @@ export type {
   TitleOrigin,
   ExportFilters,
   ExportResult,
-  ImportReport
+  ImportReport,
+  ReminderSettings,
+  OverdueCounts,
+  DueTodayCounts
 } from "../../shared/types";

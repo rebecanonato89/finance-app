@@ -27,7 +27,7 @@ const HEADER_ALIASES: Record<string, string[]> = {
   history: ["historico", "hist", "descricao", "descrição"],
   createdDate: ["data de criacao", "data criacao", "criação", "data de criação"],
   dueDate: ["data de vencimento", "vencimento", "dt vencimento"],
-  amountOriginal: ["valor original", "valor", "valor titulo"],
+  amountOriginal: ["valor original", "valor", "valor título"],
   paymentDate: ["data pagamento", "data de pagamento", "pagamento"],
   paymentBank: ["banco pagamento", "banco de pagamento", "banco"]
 };
@@ -120,7 +120,7 @@ export class PrismaImportService implements ImportService {
 
   async importFile(filePath: string): Promise<ImportReport> {
     if (!fs.existsSync(filePath)) {
-      throw new Error(`Arquivo nao encontrado: ${filePath}`);
+      throw new Error(`Arquivo não encontrado: ${filePath}`);
     }
 
     const workbook = xlsx.readFile(filePath, { cellDates: true });

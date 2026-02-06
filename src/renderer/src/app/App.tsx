@@ -7,8 +7,10 @@ import { AppShell } from "../components/AppShell";
 import { TitlesPage } from "../pages/TitlesPage";
 import { TitleDetailPage } from "../pages/TitleDetailPage";
 import { BankAccountsPage } from "../pages/BankAccountsPage";
+import { HistoryPage } from "../pages/HistoryPage";
 import { ImportPage } from "../pages/ImportPage";
 import { ExportPage } from "../pages/ExportPage";
+import { SettingsPage } from "../pages/SettingsPage";
 import { financeApi } from "../api/financeApi";
 
 export function App() {
@@ -46,8 +48,10 @@ export function App() {
               <Route index element={<TitlesPage />} />
               <Route path="titles/:id" element={<TitleDetailPage />} />
               <Route path="bank-accounts" element={<BankAccountsPage />} />
+              <Route path="history" element={<HistoryPage />} />
               <Route path="import" element={<ImportPage />} />
               <Route path="export" element={<ExportPage />} />
+              <Route path="settings" element={<SettingsPage />} />
             </Route>
           </Routes>
         </HashRouter>

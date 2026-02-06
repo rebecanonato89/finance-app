@@ -5,6 +5,14 @@ import { PrismaClient } from "@prisma/client";
 
 let prismaClient: PrismaClient | null = null;
 
+const SQLITE_OPEN_ERROR_TOKENS = [
+  "SQLITE_CANTOPEN",
+  "SQLITE_CORRUPT",
+  "SQLITE_NOTADB",
+  "SQLITE_IOERR",
+  "SQLITE_READONLY"
+];
+
 export interface DatabasePaths {
   userDataPath: string;
   dbFilePath: string;
@@ -142,6 +150,44 @@ export async function getPrismaClient() {
   prismaClient = new PrismaClient();
   await ensureSchema(prismaClient);
   return prismaClient;
+}
+
+function collectErrorMessages(error: unknown): string[] {
+  if (!error) {
+    return [];
+  }
+  if (error instanceof Error) {
+    const messages = [error.message];
+    const cause = error.cause as unknown;
+    if (cause instanceof Error) {
+      messages.push(...collectErrorMessages(cause));
+    }
+    return messages;
+  }
+  if (typeof error === "string") {
+    return [error];
+  }
+  return [];
+}
+
+export function isDatabaseOpenOrCorruptionError(error: unknown): boolean {
+  const messages = collectErrorMessages(error);
+  if (messages.length === 0) {
+    return false;
+  }
+  const joined = messages.join(" ");
+  const upper = joined.toUpperCase();
+  const lower = joined.toLowerCase();
+
+  if (SQLITE_OPEN_ERROR_TOKENS.some((token) => upper.includes(token))) {
+    return true;
+  }
+
+  return (
+    lower.includes("unable to open database file") ||
+    lower.includes("file is not a database") ||
+    lower.includes("database disk image is malformed")
+  );
 }
 
 export async function disconnectPrisma() {

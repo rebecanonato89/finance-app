@@ -21,9 +21,16 @@ import {
   ToggleButtonGroup,
   Typography
 } from "@mui/material";
-import { Add, WarningAmber } from "@mui/icons-material";
+import {
+  AccountBalanceWalletOutlined,
+  Add,
+  Autorenew,
+  CheckCircleOutline,
+  ReportProblemOutlined,
+  WarningAmber
+} from "@mui/icons-material";
 import { DataGrid, GridActionsCellItem, GridColDef } from "@mui/x-data-grid";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import { financeApi } from "../api/financeApi";
 import { useToast } from "../app/ToastProvider";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -46,6 +53,7 @@ export function TitlesPage() {
   const navigate = useNavigate();
   const { showToast } = useToast();
   const { searchText } = useOutletContext<OutletContext>();
+  const [searchParams] = useSearchParams();
 
   const [titles, setTitles] = useState<Title[]>([]);
   const [loading, setLoading] = useState(false);
@@ -89,6 +97,13 @@ export function TitlesPage() {
   React.useEffect(() => {
     void fetchTitles();
   }, [fetchTitles]);
+
+  React.useEffect(() => {
+    const overdueParam = searchParams.get("overdue");
+    if (overdueParam === "1") {
+      setOverdueOnly(true);
+    }
+  }, [searchParams]);
 
   const filtered = useMemo(() => {
     const search = debouncedSearch.trim().toLowerCase();
@@ -157,7 +172,7 @@ export function TitlesPage() {
         amountOriginal: Number(form.amountOriginal)
       };
       const created = await financeApi.createTitle(dto);
-      showToast(`Titulo criado: ${created.personName}`, "success");
+      showToast(`Título criado: ${created.personName}`, "success");
       setCreateOpen(false);
       await fetchTitles();
     } catch (error) {
@@ -168,7 +183,7 @@ export function TitlesPage() {
   const handleCancel = async (title: Title, reason?: string) => {
     try {
       await financeApi.cancelTitle(title.id, reason);
-      showToast("Titulo cancelado", "success");
+      showToast("Título cancelado", "success");
       setConfirmCancel(null);
       await fetchTitles();
     } catch (error) {
@@ -249,7 +264,7 @@ export function TitlesPage() {
           />,
           <GridActionsCellItem
             key="cancel"
-            label="Cancelar titulo"
+            label="Cancelar título"
             onClick={() => setConfirmCancel(params.row as Title)}
             showInMenu
             disabled={(params.row as Title).status === TitleStatus.CANCELADO}
@@ -264,9 +279,12 @@ export function TitlesPage() {
     <Stack spacing={3}>
       <Grid container spacing={2}>
         <Grid item xs={12} md={3}>
-          <Card>
+          <Card sx={{ borderLeft: "4px solid", borderColor: "grey.400" }}>
             <CardContent>
-              <Typography variant="overline">Aberto</Typography>
+              <Stack direction="row" spacing={1} alignItems="center">
+                <AccountBalanceWalletOutlined color="action" />
+                <Typography variant="overline">Aberto</Typography>
+              </Stack>
               <Typography variant="h6">
                 <Money value={kpis.totals.ABERTO} />
               </Typography>
@@ -274,9 +292,12 @@ export function TitlesPage() {
           </Card>
         </Grid>
         <Grid item xs={12} md={3}>
-          <Card>
+          <Card sx={{ borderLeft: "4px solid", borderColor: "warning.main" }}>
             <CardContent>
-              <Typography variant="overline">Parcial</Typography>
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Autorenew color="warning" />
+                <Typography variant="overline">Parcial</Typography>
+              </Stack>
               <Typography variant="h6">
                 <Money value={kpis.totals.PARCIAL} />
               </Typography>
@@ -284,9 +305,12 @@ export function TitlesPage() {
           </Card>
         </Grid>
         <Grid item xs={12} md={3}>
-          <Card>
+          <Card sx={{ borderLeft: "4px solid", borderColor: "success.main" }}>
             <CardContent>
-              <Typography variant="overline">Quitado</Typography>
+              <Stack direction="row" spacing={1} alignItems="center">
+                <CheckCircleOutline color="success" />
+                <Typography variant="overline">Quitado</Typography>
+              </Stack>
               <Typography variant="h6">
                 <Money value={kpis.totals.QUITADO} />
               </Typography>
@@ -294,9 +318,12 @@ export function TitlesPage() {
           </Card>
         </Grid>
         <Grid item xs={12} md={3}>
-          <Card>
+          <Card sx={{ borderLeft: "4px solid", borderColor: "error.main" }}>
             <CardContent>
-              <Typography variant="overline">Atrasado</Typography>
+              <Stack direction="row" spacing={1} alignItems="center">
+                <ReportProblemOutlined color="error" />
+                <Typography variant="overline">Atrasado</Typography>
+              </Stack>
               <Typography variant="h6">
                 <Money value={kpis.overdue} />
               </Typography>
@@ -338,10 +365,10 @@ export function TitlesPage() {
               control={<Checkbox checked={overdueOnly} onChange={(event) => setOverdueOnly(event.target.checked)} />}
               label="Somente atrasados"
             />
-
             <TextField
               type="date"
               size="small"
+              label="Vencimento ate"
               label="Vencimento de"
               InputLabelProps={{ shrink: true }}
               value={dueFrom}
@@ -350,14 +377,13 @@ export function TitlesPage() {
             <TextField
               type="date"
               size="small"
-              label="Vencimento ate"
               InputLabelProps={{ shrink: true }}
               value={dueTo}
               onChange={(event) => setDueTo(event.target.value)}
             />
             <Box flex={1} />
             <Button variant="contained" startIcon={<Add />} onClick={() => setCreateOpen(true)}>
-              Novo titulo
+              Novo título
             </Button>
           </Stack>
         </CardContent>
@@ -376,7 +402,7 @@ export function TitlesPage() {
             slots={{
               noRowsOverlay: () => (
                 <Stack height="100%" alignItems="center" justifyContent="center">
-                  <Typography>Nenhum titulo encontrado.</Typography>
+                  <Typography>Nenhum título encontrado.</Typography>
                 </Stack>
               )
             }}
@@ -391,7 +417,10 @@ export function TitlesPage() {
             }}
             sx={{
               "& .row-overdue": {
-                backgroundColor: "rgba(239, 68, 68, 0.08)"
+                backgroundColor: "rgba(239, 68, 68, 0.14)"
+              },
+              "& .row-overdue:hover": {
+                backgroundColor: "rgba(239, 68, 68, 0.2)"
               },
               "& .row-canceled": {
                 opacity: 0.6
@@ -402,7 +431,7 @@ export function TitlesPage() {
       </Card>
 
       <Dialog open={createOpen} onClose={() => setCreateOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle>Novo titulo</DialogTitle>
+        <DialogTitle>Novo título</DialogTitle>
         <DialogContent>
           <Stack spacing={2} mt={1}>
             <FormControl fullWidth size="small">
@@ -471,8 +500,8 @@ export function TitlesPage() {
 
       <ConfirmDialog
         open={Boolean(confirmCancel)}
-        title="Cancelar titulo"
-        description="Tem certeza que deseja cancelar este titulo?"
+        title="Cancelar título"
+        description="Tem certeza que deseja cancelar este título?"
         onClose={() => setConfirmCancel(null)}
         onConfirm={(reason) => confirmCancel && void handleCancel(confirmCancel, reason)}
         showReason

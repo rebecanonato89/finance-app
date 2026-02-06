@@ -42,6 +42,58 @@ function dateOnly(value?: string | null) {
   return value ? value.slice(0, 10) : "";
 }
 
+function dateTime(value?: string | null) {
+  if (!value) {
+    return "";
+  }
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return value;
+  }
+  return parsed.toLocaleString("pt-BR");
+}
+
+function parseJson<T>(value?: string | null): T | null {
+  if (!value) {
+    return null;
+  }
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return null;
+  }
+}
+
+function getEventLabel(eventType: string) {
+  switch (eventType) {
+    case "TITLE_CREATED":
+      return "Título criado";
+    case "TITLE_UPDATED":
+      return "Título atualizado";
+    case "TITLE_CANCELED":
+      return "Título cancelado";
+    default:
+      return eventType;
+  }
+}
+
+function getEventDescription(log: AuditLog) {
+  if (log.eventType === "TITLE_CANCELED") {
+    const after = parseJson<{ reason?: string }>(log.afterJson);
+    if (after?.reason) {
+      return `Motivo: ${after.reason}`;
+    }
+    return "Cancelamento registrado";
+  }
+  if (log.eventType === "TITLE_CREATED") {
+    return "Cadastro inicial do título";
+  }
+  if (log.eventType === "TITLE_UPDATED") {
+    return "Alteracoes aplicadas ao título";
+  }
+  return "Evento registrado";
+}
+
 export function TitleDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -163,6 +215,12 @@ export function TitleDetailPage() {
     []
   );
 
+  const historySorted = useMemo(() => {
+    return [...history].sort(
+      (left, right) => new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime()
+    );
+  }, [history]);
+
   const handleAddEntry = async () => {
     if (!title) {
       return;
@@ -188,7 +246,7 @@ export function TitleDetailPage() {
         discount: Number(entryForm.discount ?? 0)
       };
       await financeApi.addEntry(dto);
-      showToast("Lancamento adicionado", "success");
+      showToast("Lançamento adicionado", "success");
       setOpenEntry(false);
       await loadData();
     } catch (error) {
@@ -202,7 +260,7 @@ export function TitleDetailPage() {
     }
     try {
       await financeApi.cancelEntry(confirmCancelEntry.id, reason);
-      showToast("Lancamento cancelado", "success");
+      showToast("Lançamento cancelado", "success");
       setConfirmCancelEntry(null);
       await loadData();
     } catch (error) {
@@ -216,7 +274,7 @@ export function TitleDetailPage() {
     }
     try {
       await financeApi.cancelTitle(title.id, reason);
-      showToast("Titulo cancelado", "success");
+      showToast("Título cancelado", "success");
       setConfirmCancelTitle(false);
       await loadData();
     } catch (error) {
@@ -230,7 +288,7 @@ export function TitleDetailPage() {
         <Button startIcon={<ArrowBack />} onClick={() => navigate(-1)}>
           Voltar
         </Button>
-        <Typography>Nenhum titulo encontrado.</Typography>
+        <Typography>Nenhum título encontrado.</Typography>
       </Stack>
     );
   }
@@ -256,7 +314,7 @@ export function TitleDetailPage() {
                 <Money value={title.amountOriginal} />
               </Box>
               <Box display="flex" justifyContent="space-between">
-                <Typography>Total lancado</Typography>
+                <Typography>Total lançado</Typography>
                 <Money value={title.totalLancado} />
               </Box>
               <Box display="flex" justifyContent="space-between">
@@ -275,7 +333,7 @@ export function TitleDetailPage() {
                 <Typography>{dateOnly(title.dueDate)}</Typography>
               </Box>
               <Box display="flex" justifyContent="space-between">
-                <Typography>Quitacao</Typography>
+                <Typography>Quitação</Typography>
                 <Typography>{dateOnly(title.paidOffDate)}</Typography>
               </Box>
             </Stack>
@@ -299,7 +357,7 @@ export function TitleDetailPage() {
               onClick={() => setConfirmCancelTitle(true)}
               disabled={title.status === TitleStatus.CANCELADO}
             >
-              Cancelar titulo
+              Cancelar título
             </Button>
             <Button
               variant="contained"
@@ -335,21 +393,17 @@ export function TitleDetailPage() {
       ) : (
         <Card>
           <CardContent>
-            {history.length === 0 ? (
+            {historySorted.length === 0 ? (
               <Typography>Nenhum evento registrado.</Typography>
             ) : (
               <Stack spacing={2}>
-                {history.map((item) => (
+                {historySorted.map((item) => (
                   <Box key={item.id} sx={{ p: 2, border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
-                    <Typography variant="subtitle2">{item.eventType}</Typography>
+                    <Typography variant="subtitle2">{getEventLabel(item.eventType)}</Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {dateOnly(item.createdAt)}
+                      {dateTime(item.createdAt)}
                     </Typography>
-                    {item.afterJson ? (
-                      <pre style={{ whiteSpace: "pre-wrap", marginTop: 8 }}>
-                        {item.afterJson}
-                      </pre>
-                    ) : null}
+                    <Typography mt={1}>{getEventDescription(item)}</Typography>
                   </Box>
                 ))}
               </Stack>
@@ -448,8 +502,8 @@ export function TitleDetailPage() {
 
       <ConfirmDialog
         open={confirmCancelTitle}
-        title="Cancelar titulo"
-        description="Deseja cancelar este titulo?"
+        title="Cancelar título"
+        description="Deseja cancelar este título?"
         onClose={() => setConfirmCancelTitle(false)}
         onConfirm={handleCancelTitle}
         confirmText="Cancelar"

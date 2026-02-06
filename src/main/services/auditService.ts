@@ -1,5 +1,5 @@
 import { PrismaClient } from "@prisma/client";
-import { AuditEntityType, AuditLog } from "../../shared/types";
+import { AuditEntityType, AuditLog, AuditLogPage, AuditLogQuery } from "../../shared/types";
 
 export interface AuditService {
   log(params: {
@@ -9,7 +9,7 @@ export interface AuditService {
     beforeJson?: string | null;
     afterJson?: string | null;
   }): Promise<AuditLog>;
-  list(): Promise<AuditLog[]>;
+  list(query?: AuditLogQuery): Promise<AuditLog[] | AuditLogPage>;
   listByEntityIds(entityIds: string[]): Promise<AuditLog[]>;
 }
 
@@ -60,12 +60,29 @@ export class PrismaAuditService implements AuditService {
     return toAuditLog(record);
   }
 
-  async list(): Promise<AuditLog[]> {
-    const records = await this.prisma.auditLog.findMany({
-      orderBy: { createdAt: "desc" }
-    });
+  async list(query?: AuditLogQuery): Promise<AuditLog[] | AuditLogPage> {
+    if (!query) {
+      const records = await this.prisma.auditLog.findMany({
+        orderBy: { createdAt: "desc" }
+      });
+      return records.map(toAuditLog);
+    }
 
-    return records.map(toAuditLog);
+    const limit = Math.max(1, Math.min(query.limit ?? 100, 500));
+    const offset = Math.max(0, query.offset ?? 0);
+    const [total, records] = await Promise.all([
+      this.prisma.auditLog.count(),
+      this.prisma.auditLog.findMany({
+        orderBy: { createdAt: "desc" },
+        take: limit,
+        skip: offset
+      })
+    ]);
+
+    return {
+      items: records.map(toAuditLog),
+      total
+    };
   }
 
   async listByEntityIds(entityIds: string[]): Promise<AuditLog[]> {

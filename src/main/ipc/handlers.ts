@@ -1,16 +1,25 @@
-import { IpcMain, dialog } from "electron";
+import { IpcMain, Notification, dialog } from "electron";
 import {
   CreateBankAccountDto,
   CreateEntryDto,
   CreateTitleDto,
+  AuditLogPage,
+  AuditLogQuery,
+  DueTodayCounts,
   ExportFilters,
-  TitleFilter
+  OverdueCounts,
+  ReminderSettings,
+  TitleFilter,
+  TitleStatus,
+  TitleType
 } from "../../shared/types";
+import { dateOnly } from "../../shared/rules";
 import { AuditService } from "../services/auditService";
 import { BankAccountService } from "../services/bankAccountService";
 import { EntryService } from "../services/entryService";
 import { ExportService } from "../services/exportService";
 import { ImportService } from "../services/importService";
+import { SettingsService } from "../services/settingsService";
 import { TitleService } from "../services/titleService";
 
 export interface ServiceBundle {
@@ -20,6 +29,7 @@ export interface ServiceBundle {
   auditService: AuditService;
   importService: ImportService;
   exportService: ExportService;
+  settingsService: SettingsService;
 }
 
 export function registerIpcHandlers(ipcMain: IpcMain, services: ServiceBundle) {
@@ -84,14 +94,52 @@ export function registerIpcHandlers(ipcMain: IpcMain, services: ServiceBundle) {
     return await services.entryService.listByTitle(titleId);
   });
 
-  ipcMain.handle("audit:list", async () => {
-    return await services.auditService.list();
+  ipcMain.handle("audit:list", async (_event, query?: AuditLogQuery) => {
+    const result = await services.auditService.list(query);
+    if (query) {
+      return result as AuditLogPage;
+    }
+    return result;
   });
 
   ipcMain.handle("audit:titleHistory", async (_event, titleId: string) => {
-    const entries = await services.entryService.listByTitle(titleId);
-    const ids = [titleId, ...entries.map((entry) => entry.id)];
-    return await services.auditService.listByEntityIds(ids);
+    return await services.auditService.listByEntityIds([titleId]);
+  });
+
+  ipcMain.handle("settings:reminders:get", async () => {
+    return services.settingsService.getReminderSettings();
+  });
+
+  ipcMain.handle("settings:reminders:update", async (_event, update: Partial<ReminderSettings>) => {
+    return services.settingsService.updateReminderSettings(update);
+  });
+
+  ipcMain.handle("reminders:overdueCounts", async () => {
+    const pagar = (await services.titleService.list({ type: TitleType.PAGAR })).filter((t) => t.isOverdue).length;
+    const receber = (await services.titleService.list({ type: TitleType.RECEBER })).filter((t) => t.isOverdue).length;
+    const result: OverdueCounts = { pagar, receber, total: pagar + receber };
+    return result;
+  });
+
+  ipcMain.handle("reminders:dueTodayCounts", async () => {
+    const today = dateOnly(new Date());
+    const pagar = (await services.titleService.list({ type: TitleType.PAGAR }))
+      .filter((t) => [TitleStatus.ABERTO, TitleStatus.PARCIAL].includes(t.status))
+      .filter((t) => dateOnly(t.dueDate) === today).length;
+    const receber = (await services.titleService.list({ type: TitleType.RECEBER }))
+      .filter((t) => [TitleStatus.ABERTO, TitleStatus.PARCIAL].includes(t.status))
+      .filter((t) => dateOnly(t.dueDate) === today).length;
+    const result: DueTodayCounts = { pagar, receber, total: pagar + receber };
+    return result;
+  });
+
+  ipcMain.handle("reminders:notify", async (_event, payload: { title: string; body: string }) => {
+    if (!Notification.isSupported()) {
+      return false;
+    }
+    const notification = new Notification({ title: payload.title, body: payload.body });
+    notification.show();
+    return true;
   });
 
   ipcMain.handle("import:selectFile", async () => {

@@ -50,21 +50,26 @@ export function BankAccountsPage() {
     }
   };
 
+  const handleExportBackup = async () => {
+    try {
+      const result = await financeApi.exportBackup();
+      if (!result) {
+        showToast("Exportacao cancelada", "info");
+        return;
+      }
+      showToast("Backup exportado", "success");
+    } catch (error) {
+      showToast(String(error), "error");
+    }
+  };
+
   return (
     <Stack spacing={3}>
       <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", md: "center" }} spacing={2}>
         <Typography variant="h5">Contas bancarias</Typography>
-        <Stack direction="row" spacing={2}>
-          <Button variant="outlined" onClick={() => financeApi.openDataFolder()}>
-            Abrir pasta de dados
-          </Button>
-          <Button variant="outlined" onClick={() => financeApi.openBackupsFolder()}>
-            Abrir pasta de backups
-          </Button>
-          <Button startIcon={<Add />} variant="contained" onClick={() => setOpen(true)}>
-            Nova conta
-          </Button>
-        </Stack>
+        <Button startIcon={<Add />} variant="contained" onClick={() => setOpen(true)}>
+          Nova conta
+        </Button>
       </Stack>
 
       <Card>

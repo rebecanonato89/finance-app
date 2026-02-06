@@ -143,7 +143,7 @@ export class PrismaExportService implements ExportService {
       Atrasado: item.isOverdue ? "Sim" : "Nao",
       "Total Lancado": item.totalLancado,
       Saldo: item.saldo,
-      "Data Quitacao": item.paidOffDate
+      "Data Quitação": item.paidOffDate
     }));
 
     const sheet = xlsx.utils.json_to_sheet(rows, {
@@ -159,7 +159,7 @@ export class PrismaExportService implements ExportService {
         "Atrasado",
         "Total Lancado",
         "Saldo",
-        "Data Quitacao"
+        "Data Quitação"
       ]
     });
 

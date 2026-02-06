@@ -5,7 +5,7 @@ Aplicativo desktop Windows (Electron + Vite) para controle financeiro local, com
 ## Principais recursos
 - Cadastro de titulos (pagar/receber) e lancamentos.
 - Status e saldo calculados (ABERTO, PARCIAL, QUITADO, CANCELADO).
-- Atrasado calculado por vencimento (nao persiste).
+- Atrasado calculado por vencimento (não persiste).
 - Importacao idempotente de Excel (dedupe_key).
 - Exportacao de Excel com filtros.
 - Auditoria imutavel de eventos.
@@ -44,7 +44,7 @@ src/
 Ao iniciar o app:
 - copia `data.db` para `%APPDATA%/Financeiro/backups/data-YYYYMMDD-HHMM.db`
 - mantem os ultimos 30 backups
-- se `data.db` nao existir, nao cria backup
+- se `data.db` não existir, não cria backup
 
 ### Recuperacao
 Se o banco estiver corrompido/inacessivel:
@@ -61,14 +61,14 @@ Se o banco estiver corrompido/inacessivel:
   - valor: numero com 2 casas
 
 Regras:
-- Se nao existir titulo com dedupe_key: cria titulo (origin=IMPORT).
-- Se existir titulo: nunca cria lancamento.
-- Se titulo nao tem lancamentos ATIVOS: pode atualizar vencimento/valor/criacao.
-- Se titulo tem lancamentos ATIVOS: atualiza apenas dados de pessoa e historico.
-- Se Data Pagamento existir e titulo for novo: cria lancamento automatico (Transferencia/Deposito).
+- Se não existir título com dedupe_key: cria título (origin=IMPORT).
+- Se existir título: nunca cria lancamento.
+- Se título não tem lancamentos ATIVOS: pode atualizar vencimento/valor/criacao.
+- Se título tem lancamentos ATIVOS: atualiza apenas dados de pessoa e historico.
+- Se Data Pagamento existir e título for novo: cria lancamento automatico (Transferencia/Deposito).
 
 ## Exportacao de Excel
-- Uma aba "Titulos" (1 linha por titulo)
+- Uma aba "Titulos" (1 linha por título)
 - Colunas:
   - Tipo
   - Nome
@@ -81,7 +81,7 @@ Regras:
   - Atrasado (Sim/Nao)
   - Total Lancado
   - Saldo
-  - Data Quitacao
+  - Data Quitação
 
 Filtros suportados:
 - type (PAGAR/RECEBER)
@@ -114,7 +114,7 @@ A UI acessa apenas `window.financeApi` via preload:
 - Sidebar + Topbar com busca global
 - Paginas: Titulos, Detalhe, Importar, Exportar, Contas
 - Confirmacao obrigatoria para cancelamentos (motivo opcional)
-- Historico/auditoria visivel no detalhe do titulo
+- Historico/auditoria visivel no detalhe do título
 
 ## Como rodar (dev)
 1) `npm install`
@@ -125,7 +125,7 @@ A UI acessa apenas `window.financeApi` via preload:
 2) Saida em `dist/`
 
 ## Validacao rapida
-- Criar titulo, adicionar lancamento, cancelar, ver auditoria.
+- Criar título, adicionar lancamento, cancelar, ver auditoria.
 - Importar Excel e validar idempotencia.
 - Exportar Excel e validar colunas.
 - Verificar backups em `%APPDATA%/Financeiro/backups`.

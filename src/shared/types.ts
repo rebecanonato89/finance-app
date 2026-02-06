@@ -122,6 +122,16 @@ export interface AuditLog {
   createdAt: string;
 }
 
+export interface AuditLogQuery {
+  limit?: number;
+  offset?: number;
+}
+
+export interface AuditLogPage {
+  items: AuditLog[];
+  total: number;
+}
+
 export interface ImportReport {
   created: number;
   updated: number;
@@ -141,4 +151,22 @@ export interface ExportFilters {
 
 export interface ExportResult {
   filePath: string;
+}
+
+export interface ReminderSettings {
+  lastBackupReminderAt: string | null;
+  lastOverdueReminderAt: string | null;
+  snoozeBackupUntil?: string | null;
+}
+
+export interface OverdueCounts {
+  pagar: number;
+  receber: number;
+  total: number;
+}
+
+export interface DueTodayCounts {
+  pagar: number;
+  receber: number;
+  total: number;
 }
