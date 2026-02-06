@@ -158,7 +158,7 @@ function collectErrorMessages(error: unknown): string[] {
   }
   if (error instanceof Error) {
     const messages = [error.message];
-    const cause = error.cause as unknown;
+    const cause = (error as Error & { cause?: unknown }).cause;
     if (cause instanceof Error) {
       messages.push(...collectErrorMessages(cause));
     }
