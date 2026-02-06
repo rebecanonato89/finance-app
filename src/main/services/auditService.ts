@@ -1,0 +1,84 @@
+import { PrismaClient } from "@prisma/client";
+import { AuditEntityType, AuditLog } from "../../shared/types";
+
+export interface AuditService {
+  log(params: {
+    entityType: AuditEntityType;
+    entityId?: string | null;
+    eventType: string;
+    beforeJson?: string | null;
+    afterJson?: string | null;
+  }): Promise<AuditLog>;
+  list(): Promise<AuditLog[]>;
+  listByEntityIds(entityIds: string[]): Promise<AuditLog[]>;
+}
+
+function toAuditLog(record: {
+  id: string;
+  entityType: string;
+  entityId: string | null;
+  eventType: string;
+  beforeJson: string | null;
+  afterJson: string | null;
+  createdAt: Date;
+}): AuditLog {
+  return {
+    id: record.id,
+    entityType: record.entityType as AuditEntityType,
+    entityId: record.entityId,
+    eventType: record.eventType,
+    beforeJson: record.beforeJson,
+    afterJson: record.afterJson,
+    createdAt: record.createdAt.toISOString()
+  };
+}
+
+export class PrismaAuditService implements AuditService {
+  private readonly prisma: PrismaClient;
+
+  constructor(prisma: PrismaClient) {
+    this.prisma = prisma;
+  }
+
+  async log(params: {
+    entityType: AuditEntityType;
+    entityId?: string | null;
+    eventType: string;
+    beforeJson?: string | null;
+    afterJson?: string | null;
+  }): Promise<AuditLog> {
+    const record = await this.prisma.auditLog.create({
+      data: {
+        entityType: params.entityType,
+        entityId: params.entityId ?? null,
+        eventType: params.eventType,
+        beforeJson: params.beforeJson ?? null,
+        afterJson: params.afterJson ?? null
+      }
+    });
+
+    return toAuditLog(record);
+  }
+
+  async list(): Promise<AuditLog[]> {
+    const records = await this.prisma.auditLog.findMany({
+      orderBy: { createdAt: "desc" }
+    });
+
+    return records.map(toAuditLog);
+  }
+
+  async listByEntityIds(entityIds: string[]): Promise<AuditLog[]> {
+    if (entityIds.length === 0) {
+      return [];
+    }
+    const records = await this.prisma.auditLog.findMany({
+      where: {
+        entityId: { in: entityIds }
+      },
+      orderBy: { createdAt: "desc" }
+    });
+
+    return records.map(toAuditLog);
+  }
+}

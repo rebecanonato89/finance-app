@@ -1,0 +1,80 @@
+# =========================
+# Node / JS
+# =========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# Build / Dist
+# =========================
+dist/
+release/
+out/
+build/
+
+# Electron builder artifacts
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.blockmap
+latest.yml
+builder-effective-config.yaml
+builder-debug.yml
+
+# =========================
+# Vite
+# =========================
+.vite/
+.vite-ssg/
+
+# =========================
+# Environment
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# Prisma
+# =========================
+prisma/dev.db
+prisma/dev.db-journal
+prisma/*.db
+prisma/*.db-journal
+
+# =========================
+# Runtime SQLite (PRODUÇÃO)
+# =========================
+**/data.db
+**/data.db-journal
+**/backups/
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
+
+# =========================
+# OS / Editor
+# =========================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# VSCode
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+
+# =========================
+# Cache / Temp
+# =========================
+.cache/
+.tmp/
+temp/

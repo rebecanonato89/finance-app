@@ -1,0 +1,364 @@
+import fs from "node:fs";
+import xlsx from "xlsx";
+import { PrismaClient } from "@prisma/client";
+import {
+  buildDedupeKey,
+  normalizeAmount,
+  normalizeBankName,
+  normalizeDate,
+  normalizeDoc,
+  normalizeHistory,
+  normalizeName
+} from "../../shared/importUtils";
+import { computeSaldo, computeTitleStatus, computeTotalLancado } from "../../shared/rules";
+import {
+  Entry,
+  EntryStatus,
+  ImportReport,
+  PaymentMethod,
+  TitleType,
+  TitleStatus
+} from "../../shared/types";
+
+const HEADER_ALIASES: Record<string, string[]> = {
+  companyName: ["nome nossa empresa", "nome da empresa", "empresa", "nossa empresa"],
+  personDoc: ["cnpj/cpf", "cnpjcpf", "cnpj", "cpf"],
+  personName: ["nome", "cliente", "fornecedor"],
+  history: ["historico", "hist", "descricao", "descrição"],
+  createdDate: ["data de criacao", "data criacao", "criação", "data de criação"],
+  dueDate: ["data de vencimento", "vencimento", "dt vencimento"],
+  amountOriginal: ["valor original", "valor", "valor titulo"],
+  paymentDate: ["data pagamento", "data de pagamento", "pagamento"],
+  paymentBank: ["banco pagamento", "banco de pagamento", "banco"]
+};
+
+const SPACE_REGEX = /\s+/g;
+
+export interface ImportService {
+  importFile(filePath: string): Promise<ImportReport>;
+}
+
+function normalizeHeader(value: unknown): string {
+  return String(value ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(SPACE_REGEX, " ");
+}
+
+function buildColumnMap(headerRow: unknown[]): Map<string, number> {
+  const map = new Map<string, number>();
+  headerRow.forEach((cell, index) => {
+    const normalized = normalizeHeader(cell);
+    if (!normalized) {
+      return;
+    }
+
+    for (const [key, aliases] of Object.entries(HEADER_ALIASES)) {
+      if (aliases.some((alias) => normalizeHeader(alias) === normalized)) {
+        map.set(key, index);
+      }
+    }
+  });
+
+  return map;
+}
+
+function getCell(row: unknown[], index: number | undefined): unknown {
+  if (index === undefined) {
+    return null;
+  }
+  return row[index];
+}
+
+function cleanText(value: unknown): string {
+  return String(value ?? "").trim().replace(SPACE_REGEX, " ");
+}
+
+function toEntryForRules(record: {
+  id: string;
+  titleId: string;
+  dateEffective: Date;
+  amount: number;
+  paymentMethod: string;
+  status: string;
+  interest: number;
+  fine: number;
+  discount: number;
+  bankAccountId: string | null;
+  bankAccountLabelSnapshot: string | null;
+  note: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}): Entry {
+  return {
+    id: record.id,
+    titleId: record.titleId,
+    dateEffective: record.dateEffective.toISOString(),
+    amount: record.amount,
+    paymentMethod: record.paymentMethod as Entry["paymentMethod"],
+    status: record.status as EntryStatus,
+    interest: record.interest,
+    fine: record.fine,
+    discount: record.discount,
+    bankAccountId: record.bankAccountId,
+    bankAccountLabelSnapshot: record.bankAccountLabelSnapshot,
+    note: record.note,
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString()
+  };
+}
+
+export class PrismaImportService implements ImportService {
+  private readonly prisma: PrismaClient;
+
+  constructor(prisma: PrismaClient) {
+    this.prisma = prisma;
+  }
+
+  async importFile(filePath: string): Promise<ImportReport> {
+    if (!fs.existsSync(filePath)) {
+      throw new Error(`Arquivo nao encontrado: ${filePath}`);
+    }
+
+    const workbook = xlsx.readFile(filePath, { cellDates: true });
+    const sheetName = workbook.SheetNames[0];
+    if (!sheetName) {
+      return {
+        created: 0,
+        updated: 0,
+        skipped: 0,
+        blockedFields: [],
+        errors: []
+      };
+    }
+
+    const sheet = workbook.Sheets[sheetName];
+    const rows = xlsx.utils.sheet_to_json(sheet, { header: 1, defval: "", raw: false }) as unknown[][];
+    if (rows.length <= 1) {
+      return {
+        created: 0,
+        updated: 0,
+        skipped: 0,
+        blockedFields: [],
+        errors: []
+      };
+    }
+
+    const headerRow = rows[0];
+    const columnMap = buildColumnMap(headerRow);
+    const report: ImportReport = {
+      created: 0,
+      updated: 0,
+      skipped: 0,
+      blockedFields: [],
+      errors: []
+    };
+
+    const bankAccounts = await this.prisma.bankAccount.findMany();
+    const bankAccountByName = new Map<string, { id: string; name: string }>();
+    for (const account of bankAccounts) {
+      bankAccountByName.set(normalizeBankName(account.name), { id: account.id, name: account.name });
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      for (let index = 1; index < rows.length; index += 1) {
+        const row = rows[index];
+        const rowNumber = index + 1;
+
+        if (row.every((cell) => String(cell ?? "").trim() === "")) {
+          continue;
+        }
+
+        try {
+          const companyName = cleanText(getCell(row, columnMap.get("companyName")));
+          const personDocRaw = getCell(row, columnMap.get("personDoc"));
+          const personNameRaw = getCell(row, columnMap.get("personName"));
+          const historyRaw = getCell(row, columnMap.get("history"));
+          const createdDateRaw = getCell(row, columnMap.get("createdDate"));
+          const dueDateRaw = getCell(row, columnMap.get("dueDate"));
+          const amountRaw = getCell(row, columnMap.get("amountOriginal"));
+          const paymentDateRaw = getCell(row, columnMap.get("paymentDate"));
+          const bankPaymentRaw = getCell(row, columnMap.get("paymentBank"));
+
+          const personDoc = normalizeDoc(personDocRaw);
+          const personNameClean = cleanText(personNameRaw);
+          const personNameNormalized = normalizeName(personNameRaw);
+          const historyClean = normalizeHistory(historyRaw);
+          const dueDate = normalizeDate(dueDateRaw);
+          const createdDate = normalizeDate(createdDateRaw);
+          const amountOriginal = normalizeAmount(amountRaw);
+
+          if (!personDoc || !personNameClean || !historyClean || !dueDate || amountOriginal === null) {
+            report.errors.push({
+              row: rowNumber,
+              message: "Campos obrigatorios ausentes"
+            });
+            continue;
+          }
+
+          const dedupeKey = buildDedupeKey({
+            doc: personDoc,
+            name: personNameNormalized,
+            history: historyClean,
+            dueDate,
+            amount: amountOriginal
+          });
+
+          const existing = await tx.title.findUnique({ where: { dedupeKey } });
+          if (!existing) {
+            const createdTitle = await tx.title.create({
+              data: {
+                type: TitleType.PAGAR,
+                companyName: companyName || null,
+                personName: personNameClean,
+                personDoc,
+                history: historyClean,
+                createdDate: createdDate ? new Date(createdDate) : null,
+                dueDate: new Date(dueDate),
+                amountOriginal,
+                status: TitleStatus.ABERTO,
+                origin: "IMPORT",
+                dedupeKey
+              }
+            });
+
+            await tx.auditLog.create({
+              data: {
+                entityType: "TITLE",
+                entityId: createdTitle.id,
+                eventType: "TITLE_CREATED",
+                afterJson: JSON.stringify(createdTitle)
+              }
+            });
+
+            const paymentDate = normalizeDate(paymentDateRaw);
+            if (paymentDate) {
+              const bankName = cleanText(bankPaymentRaw);
+              const normalizedBank = normalizeBankName(bankName);
+              const matchedBank = bankAccountByName.get(normalizedBank);
+
+              const entry = await tx.entry.create({
+                data: {
+                  titleId: createdTitle.id,
+                  dateEffective: new Date(paymentDate),
+                  amount: amountOriginal,
+                  paymentMethod: PaymentMethod.TRANSFERENCIA_DEPOSITO,
+                  status: EntryStatus.ATIVO,
+                  bankAccountId: matchedBank?.id ?? null,
+                  bankAccountLabelSnapshot: bankName || matchedBank?.name || null
+                }
+              });
+
+              await tx.auditLog.create({
+                data: {
+                  entityType: "ENTRY",
+                  entityId: entry.id,
+                  eventType: "ENTRY_CREATED",
+                  afterJson: JSON.stringify(entry)
+                }
+              });
+
+              const entries = [toEntryForRules(entry)];
+              const totalLancado = computeTotalLancado(entries);
+              const saldo = computeSaldo(createdTitle.amountOriginal, totalLancado);
+              const nextStatus = computeTitleStatus(TitleStatus.ABERTO, saldo, totalLancado);
+              const paidOffDate = nextStatus === TitleStatus.QUITADO ? entry.dateEffective : null;
+
+              await tx.title.update({
+                where: { id: createdTitle.id },
+                data: {
+                  status: nextStatus,
+                  paidOffDate
+                }
+              });
+            }
+
+            report.created += 1;
+            continue;
+          }
+
+          const activeEntries = await tx.entry.count({
+            where: { titleId: existing.id, status: EntryStatus.ATIVO }
+          });
+
+          const updateData: Record<string, unknown> = {};
+          const blockedFields: string[] = [];
+
+          const allowAll = activeEntries === 0;
+
+          if (companyName) {
+            updateData.companyName = companyName;
+          }
+          if (personNameClean) {
+            updateData.personName = personNameClean;
+          }
+          if (personDoc) {
+            updateData.personDoc = personDoc;
+          }
+          if (historyClean) {
+            updateData.history = historyClean;
+          }
+
+          if (allowAll) {
+            if (dueDate) {
+              updateData.dueDate = new Date(dueDate);
+            }
+            if (amountOriginal !== null) {
+              updateData.amountOriginal = amountOriginal;
+            }
+            if (createdDate) {
+              updateData.createdDate = new Date(createdDate);
+            }
+          } else {
+            if (dueDate) {
+              blockedFields.push("due_date");
+            }
+            if (amountOriginal !== null) {
+              blockedFields.push("amount_original");
+            }
+            if (createdDate) {
+              blockedFields.push("created_date");
+            }
+          }
+
+          if (blockedFields.length > 0) {
+            report.blockedFields.push({ titleId: existing.id, fields: blockedFields });
+          }
+
+          const hasUpdates = Object.keys(updateData).length > 0;
+          if (!hasUpdates) {
+            report.skipped += 1;
+            continue;
+          }
+
+          const updated = await tx.title.update({
+            where: { id: existing.id },
+            data: updateData
+          });
+
+          await tx.auditLog.create({
+            data: {
+              entityType: "TITLE",
+              entityId: updated.id,
+              eventType: "TITLE_UPDATED",
+              beforeJson: JSON.stringify(existing),
+              afterJson: JSON.stringify(updated)
+            }
+          });
+
+          report.updated += 1;
+        } catch (error) {
+          report.errors.push({
+            row: rowNumber,
+            message: error instanceof Error ? error.message : "Erro desconhecido"
+          });
+        }
+      }
+    });
+
+    return report;
+  }
+}
