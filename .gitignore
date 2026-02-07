@@ -14,6 +14,9 @@ dist/
 release/
 out/
 build/
+dist_electron/
+dist-*/ # For Electron builder output
+dist_*/ # For Electron builder output
 
 # Electron builder artifacts
 *.exe

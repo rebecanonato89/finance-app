@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import xlsx from "xlsx";
-import { PrismaClient } from "@prisma/client";
+import prisma from "../lib/prisma";
 import {
   buildDedupeKey,
   normalizeAmount,
@@ -19,6 +19,8 @@ import {
   TitleType,
   TitleStatus
 } from "../../shared/types";
+
+type PrismaClient = typeof prisma;
 
 const HEADER_ALIASES: Record<string, string[]> = {
   companyName: ["nome nossa empresa", "nome da empresa", "empresa", "nossa empresa"],
@@ -114,8 +116,8 @@ function toEntryForRules(record: {
 export class PrismaImportService implements ImportService {
   private readonly prisma: PrismaClient;
 
-  constructor(prisma: PrismaClient) {
-    this.prisma = prisma;
+  constructor(prismaClient: PrismaClient) {
+    this.prisma = prismaClient;
   }
 
   async importFile(filePath: string): Promise<ImportReport> {

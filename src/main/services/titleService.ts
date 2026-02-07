@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import prisma from "../lib/prisma";
 import { randomUUID } from "node:crypto";
 import {
   dateOnly,
@@ -16,6 +16,8 @@ import {
   TitleOrigin,
   TitleStatus
 } from "../../shared/types";
+
+type PrismaClient = typeof prisma;
 
 export interface TitleService {
   create(dto: CreateTitleDto): Promise<Title>;
@@ -127,8 +129,8 @@ function enrichTitle(
 export class PrismaTitleService implements TitleService {
   private readonly prisma: PrismaClient;
 
-  constructor(prisma: PrismaClient) {
-    this.prisma = prisma;
+  constructor(prismaClient: PrismaClient) {
+    this.prisma = prismaClient;
   }
 
   private validate(dto: CreateTitleDto) {

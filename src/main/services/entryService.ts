@@ -1,10 +1,12 @@
-import { PrismaClient } from "@prisma/client";
+import prisma from "../lib/prisma";
 import {
   computeSaldo,
   computeTitleStatus,
   computeTotalLancado
 } from "../../shared/rules";
 import { CreateEntryDto, Entry, EntryStatus, TitleStatus } from "../../shared/types";
+
+type PrismaClient = typeof prisma;
 
 export interface EntryService {
   create(dto: CreateEntryDto): Promise<Entry>;
@@ -50,8 +52,8 @@ function toEntry(record: {
 export class PrismaEntryService implements EntryService {
   private readonly prisma: PrismaClient;
 
-  constructor(prisma: PrismaClient) {
-    this.prisma = prisma;
+  constructor(prismaClient: PrismaClient) {
+    this.prisma = prismaClient;
   }
 
   private validate(dto: CreateEntryDto) {

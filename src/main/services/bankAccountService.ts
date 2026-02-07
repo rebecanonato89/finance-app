@@ -1,5 +1,7 @@
-import { PrismaClient } from "@prisma/client";
+import prisma from "../lib/prisma";
 import { BankAccount, CreateBankAccountDto } from "../../shared/types";
+
+type PrismaClient = typeof prisma;
 
 export interface BankAccountService {
   create(dto: CreateBankAccountDto): Promise<BankAccount>;
@@ -25,8 +27,8 @@ function toBankAccount(record: {
 export class PrismaBankAccountService implements BankAccountService {
   private readonly prisma: PrismaClient;
 
-  constructor(prisma: PrismaClient) {
-    this.prisma = prisma;
+  constructor(prismaClient: PrismaClient) {
+    this.prisma = prismaClient;
   }
 
   async create(dto: CreateBankAccountDto): Promise<BankAccount> {

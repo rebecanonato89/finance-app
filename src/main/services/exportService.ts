@@ -1,9 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import xlsx from "xlsx";
-import { PrismaClient } from "@prisma/client";
+import prisma from "../lib/prisma";
 import { computeIsOverdue, computeSaldo, computeTitleStatus, computeTotalLancado, dateOnly } from "../../shared/rules";
 import { Entry, EntryStatus, ExportFilters, ExportResult, TitleStatus } from "../../shared/types";
+
+type PrismaClient = typeof prisma;
 
 export interface ExportService {
   exportToFile(filters: ExportFilters, filePath: string): Promise<ExportResult>;
@@ -74,8 +76,8 @@ function buildWhere(filters: ExportFilters) {
 export class PrismaExportService implements ExportService {
   private readonly prisma: PrismaClient;
 
-  constructor(prisma: PrismaClient) {
-    this.prisma = prisma;
+  constructor(prismaClient: PrismaClient) {
+    this.prisma = prismaClient;
   }
 
   async exportToFile(filters: ExportFilters, filePath: string): Promise<ExportResult> {

@@ -42,11 +42,17 @@ interface OutletContext {
   searchText: string;
 }
 
-function dateOnly(value?: string | null) {
+function dateOnly(value?: string | Date | null) {
   if (!value) {
     return "";
   }
-  return value.slice(0, 10);
+  if (value instanceof Date) {
+    return value.toISOString().slice(0, 10);
+  }
+  if (typeof value === "string") {
+    return value.slice(0, 10);
+  }
+  return "";
 }
 
 export function TitlesPage() {
@@ -214,6 +220,12 @@ export function TitlesPage() {
         headerName: "Historico",
         flex: 1,
         minWidth: 200
+      },
+      {
+        field: "createdAt",
+        headerName: "Criado em",
+        width: 120,
+        valueGetter: (params) => dateOnly(params.value)
       },
       {
         field: "dueDate",

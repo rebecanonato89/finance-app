@@ -1,5 +1,7 @@
-import { PrismaClient } from "@prisma/client";
+import prisma from "../lib/prisma";
 import { AuditEntityType, AuditLog, AuditLogPage, AuditLogQuery } from "../../shared/types";
+
+type PrismaClient = typeof prisma;
 
 export interface AuditService {
   log(params: {
@@ -36,8 +38,8 @@ function toAuditLog(record: {
 export class PrismaAuditService implements AuditService {
   private readonly prisma: PrismaClient;
 
-  constructor(prisma: PrismaClient) {
-    this.prisma = prisma;
+  constructor(prismaClient: PrismaClient) {
+    this.prisma = prismaClient;
   }
 
   async log(params: {

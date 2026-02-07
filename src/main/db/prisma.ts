@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { app } from "electron";
-import { PrismaClient } from "@prisma/client";
+import prisma from "../lib/prisma";
+
+type PrismaClient = typeof prisma;
 
 let prismaClient: PrismaClient | null = null;
 
@@ -147,7 +149,7 @@ export async function getPrismaClient() {
   }
 
   process.env.DATABASE_URL = resolveDatabaseUrl();
-  prismaClient = new PrismaClient();
+  prismaClient = prisma;
   await ensureSchema(prismaClient);
   return prismaClient;
 }
