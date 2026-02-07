@@ -55,6 +55,21 @@ function dateOnly(value?: string | Date | null) {
   return "";
 }
 
+function idToNumericRef(id?: string | null) {
+  if (!id) {
+    return "";
+  }
+  const hex = id.replace(/-/g, "");
+  if (!hex) {
+    return "";
+  }
+  try {
+    return BigInt(`0x${hex}`).toString();
+  } catch {
+    return "";
+  }
+}
+
 export function TitlesPage() {
   const navigate = useNavigate();
   const { showToast } = useToast();
@@ -133,6 +148,17 @@ export function TitlesPage() {
     });
   }, [titles, overdueOnly, dueFrom, dueTo, debouncedSearch]);
 
+  const rows = useMemo(
+    () =>
+      filtered.map((title) => ({
+        ...title,
+        ref: idToNumericRef(title.id),
+        createdAtDisplay: dateOnly(title.createdAt ?? title.createdDate),
+        dueDateDisplay: dateOnly(title.dueDate)
+      })),
+    [filtered]
+  );
+
   const kpis = useMemo(() => {
     const totals: Record<TitleStatus, number> = {
       ABERTO: 0,
@@ -200,9 +226,19 @@ export function TitlesPage() {
   const columns = useMemo<GridColDef[]>(
     () => [
       {
+        field: "ref",
+        headerName: "Ref",
+        width: 140
+      },
+      {
         field: "type",
         headerName: "Tipo",
         width: 90
+      },
+      {
+        field: "createdAtDisplay",
+        headerName: "Criado em",
+        width: 120
       },
       {
         field: "personName",
@@ -222,16 +258,9 @@ export function TitlesPage() {
         minWidth: 200
       },
       {
-        field: "createdAt",
-        headerName: "Criado em",
-        width: 120,
-        valueGetter: (params) => dateOnly(params.value)
-      },
-      {
-        field: "dueDate",
+        field: "dueDateDisplay",
         headerName: "Vencimento",
-        width: 120,
-        valueGetter: (params) => dateOnly(params.value)
+        width: 120
       },
       {
         field: "amountOriginal",
@@ -380,7 +409,6 @@ export function TitlesPage() {
             <TextField
               type="date"
               size="small"
-              label="Vencimento ate"
               label="Vencimento de"
               InputLabelProps={{ shrink: true }}
               value={dueFrom}
@@ -405,7 +433,7 @@ export function TitlesPage() {
         <CardContent>
           <DataGrid
             autoHeight
-            rows={filtered}
+            rows={rows}
             columns={columns}
             getRowId={(row) => row.id}
             loading={loading}
