@@ -181,6 +181,7 @@ export interface ImportReport {
   skipped: number;
   blockedFields: Array<{ titleId: string; fields: string[] }>;
   errors: Array<{ row: number; message: string; fields: string[]; raw?: Record<string, unknown> }>;
+  globalError?: string | null;
 }
 
 export interface ImportBatch {

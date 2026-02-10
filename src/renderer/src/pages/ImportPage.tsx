@@ -52,7 +52,37 @@ export function ImportPage() {
         <Card>
           <CardContent>
             <Typography variant="h6">Relatorio</Typography>
-            <pre style={{ whiteSpace: "pre-wrap" }}>{JSON.stringify(report, null, 2)}</pre>
+            <Stack spacing={1} sx={{ marginTop: 1 }}>
+              {report.globalError ? (
+                <Typography color="error">{report.globalError}</Typography>
+              ) : null}
+              <Typography>Created: {report.created}</Typography>
+              <Typography>Updated: {report.updated}</Typography>
+              <Typography>Skipped: {report.skipped}</Typography>
+              <Typography>Errors: {report.errors.length}</Typography>
+              {report.errors.length > 0 ? (
+                <Stack spacing={1} sx={{ marginTop: 1 }}>
+                  {report.errors.map((error, index) => (
+                    <Card key={`${error.row}-${index}`} variant="outlined">
+                      <CardContent>
+                        <Typography variant="subtitle2">Linha {error.row}</Typography>
+                        <Typography variant="body2">{error.message}</Typography>
+                        {error.fields.length > 0 ? (
+                          <Typography variant="body2">
+                            Campos: {error.fields.join(", ")}
+                          </Typography>
+                        ) : null}
+                        {error.raw ? (
+                          <pre style={{ whiteSpace: "pre-wrap", marginTop: 8 }}>
+                            {JSON.stringify(error.raw, null, 2)}
+                          </pre>
+                        ) : null}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </Stack>
+              ) : null}
+            </Stack>
           </CardContent>
         </Card>
       ) : null}

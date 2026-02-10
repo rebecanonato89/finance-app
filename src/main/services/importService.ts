@@ -6,7 +6,6 @@ import prisma from "../lib/prisma";
 import {
   buildDedupeKey,
   normalizeAmount,
-  normalizeBankName,
   normalizeDate,
   normalizeDoc,
   normalizeHistory,
@@ -24,26 +23,18 @@ import {
 
 type PrismaClient = typeof prisma;
 
-const HEADER_ALIASES: Record<string, string[]> = {
-  type: ["tipo", "tipo titulo", "tipo título", "pagar/receber", "tipo de titulo", "tipo de título"],
-  companyName: [
-    "nome nossa empresa",
-    "nome da empresa",
-    "empresa",
-    "nossa empresa",
-    "coligada",
-    "empresa coligada",
-    "nome coligada"
-  ],
-  personDoc: ["cnpj/cpf", "cnpjcpf", "cnpj", "cpf"],
-  personName: ["nome", "cliente", "fornecedor"],
-  history: ["historico", "hist", "descricao", "descrição"],
-  createdDate: ["data de criacao", "data criacao", "criação", "data de criação"],
-  dueDate: ["data de vencimento", "vencimento", "dt vencimento"],
-  amountOriginal: ["valor original", "valor", "valor título"],
-  paymentDate: ["data pagamento", "data de pagamento", "pagamento"],
-  paymentBank: ["banco pagamento", "banco de pagamento", "banco"]
-};
+const REQUIRED_HEADERS = [
+  "Imagem - Natureza",
+  "Coligada do Cli/For",
+  "Data da emissão",
+  "CNPJ/CPF",
+  "Nome",
+  "Histórico",
+  "Data de Vencimento",
+  "Valor Original",
+  "Data de Baixa",
+  "Original Baixado"
+];
 
 const SPACE_REGEX = /\s+/g;
 
@@ -51,28 +42,15 @@ export interface ImportService {
   importFile(filePath: string): Promise<ImportReport>;
 }
 
-function normalizeHeader(value: unknown): string {
-  return String(value ?? "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .replace(SPACE_REGEX, " ");
-}
-
 function buildColumnMap(headerRow: unknown[]): Map<string, number> {
   const map = new Map<string, number>();
   headerRow.forEach((cell, index) => {
-    const normalized = normalizeHeader(cell);
-    if (!normalized) {
+    const header = String(cell ?? "").trim();
+    if (!header) {
       return;
     }
-
-    for (const [key, aliases] of Object.entries(HEADER_ALIASES)) {
-      if (aliases.some((alias) => normalizeHeader(alias) === normalized)) {
-        map.set(key, index);
-      }
+    if (REQUIRED_HEADERS.includes(header)) {
+      map.set(header, index);
     }
   });
 
@@ -101,17 +79,45 @@ function hasValue(value: unknown): boolean {
 }
 
 function normalizeTitleType(value: unknown): TitleType | null {
-  const text = cleanText(value).toUpperCase();
+  if (typeof value === "number" && Number.isFinite(value)) {
+    if (value === 1) {
+      return TitleType.RECEBER;
+    }
+    if (value === 2) {
+      return TitleType.PAGAR;
+    }
+    return null;
+  }
+
+  const text = cleanText(value);
   if (!text) {
     return null;
   }
-  if (text === "PAGAR") {
-    return TitleType.PAGAR;
+
+  const numeric = Number(text);
+  if (Number.isFinite(numeric)) {
+    if (numeric === 1) {
+      return TitleType.RECEBER;
+    }
+    if (numeric === 2) {
+      return TitleType.PAGAR;
+    }
   }
-  if (text === "RECEBER") {
-    return TitleType.RECEBER;
-  }
+
   return null;
+}
+
+async function findOrCreateImportBankAccount(tx: Pick<PrismaClient, "bankAccount">) {
+  const existing = await tx.bankAccount.findFirst({ where: { name: "IMPORT" } });
+  if (existing) {
+    return existing;
+  }
+  return tx.bankAccount.create({
+    data: {
+      name: "IMPORT",
+      isActive: true
+    }
+  });
 }
 
 function toEntryForRules(record: {
@@ -214,306 +220,403 @@ export class PrismaImportService implements ImportService {
       errors: []
     };
 
-    const bankAccounts = await this.prisma.bankAccount.findMany();
-    const bankAccountByName = new Map<string, { id: string; name: string }>();
-    for (const account of bankAccounts) {
-      bankAccountByName.set(normalizeBankName(account.name), { id: account.id, name: account.name });
+    const missingHeaders = REQUIRED_HEADERS.filter((header) => !columnMap.has(header));
+    const formatError =
+      missingHeaders.length > 0
+        ? `Formato inválido. Faltam: ${missingHeaders.join(", ")}. Use o modelo oficial com colunas: Imagem - Natureza, Coligada do Cli/For, Data da emissão, CNPJ/CPF, Nome, Histórico, Data de Vencimento, Valor Original, Data de Baixa, Original Baixado`
+        : null;
+    if (formatError) {
+      report.globalError = formatError;
     }
 
     try {
-      await this.prisma.$transaction(async (tx) => {
-        const defaultBank = await this.ensureDefaultBankAccount(tx);
-        for (let index = 1; index < rows.length; index += 1) {
-          const row = rows[index];
-          const rowNumber = index + 1;
+      if (!formatError) {
+        await this.prisma.$transaction(async (tx) => {
+          const defaultBank = await this.ensureDefaultBankAccount(tx);
+          const importBank = await findOrCreateImportBankAccount(tx);
+          for (let index = 1; index < rows.length; index += 1) {
+            const row = rows[index];
+            const rowNumber = index + 1;
 
-          if (row.every((cell) => String(cell ?? "").trim() === "")) {
-            continue;
-          }
+            if (row.every((cell) => String(cell ?? "").trim() === "")) {
+              continue;
+            }
 
-          try {
-          const companyName = cleanText(getCell(row, columnMap.get("companyName")));
-          const typeRaw = getCell(row, columnMap.get("type"));
-          const personDocRaw = getCell(row, columnMap.get("personDoc"));
-          const personNameRaw = getCell(row, columnMap.get("personName"));
-          const historyRaw = getCell(row, columnMap.get("history"));
-          const createdDateRaw = getCell(row, columnMap.get("createdDate"));
-          const dueDateRaw = getCell(row, columnMap.get("dueDate"));
-          const amountRaw = getCell(row, columnMap.get("amountOriginal"));
-          const paymentDateRaw = getCell(row, columnMap.get("paymentDate"));
-          const bankPaymentRaw = getCell(row, columnMap.get("paymentBank"));
+            try {
+              const companyNameRaw = getCell(row, columnMap.get("Coligada do Cli/For"));
+              const typeRaw = getCell(row, columnMap.get("Imagem - Natureza"));
+              const personDocRaw = getCell(row, columnMap.get("CNPJ/CPF"));
+              const personNameRaw = getCell(row, columnMap.get("Nome"));
+              const historyRaw = getCell(row, columnMap.get("Histórico"));
+              const createdDateRaw = getCell(row, columnMap.get("Data da emissão"));
+              const dueDateRaw = getCell(row, columnMap.get("Data de Vencimento"));
+              const amountRaw = getCell(row, columnMap.get("Valor Original"));
+              const paymentDateRaw = getCell(row, columnMap.get("Data de Baixa"));
+              const paidAmountRaw = getCell(row, columnMap.get("Original Baixado"));
 
-          const type = normalizeTitleType(typeRaw);
-          const personDoc = normalizeDoc(personDocRaw);
-          const personNameClean = cleanText(personNameRaw);
-          const personNameNormalized = normalizeName(personNameRaw);
-          const historyClean = normalizeHistory(historyRaw);
-          const dueDate = normalizeDate(dueDateRaw);
-          const createdDate = normalizeDate(createdDateRaw);
-          const amountOriginal = normalizeAmount(amountRaw);
-          const paymentDate = normalizeDate(paymentDateRaw);
+              const type = normalizeTitleType(typeRaw);
+              const personDoc = normalizeDoc(personDocRaw);
+              const personNameClean = cleanText(personNameRaw);
+              const personNameNormalized = normalizeName(personNameRaw);
+              const historyClean = normalizeHistory(historyRaw);
+              const dueDate = normalizeDate(dueDateRaw);
+              const createdDate = normalizeDate(createdDateRaw);
+              const amountOriginal = normalizeAmount(amountRaw);
+              const paymentDate = normalizeDate(paymentDateRaw);
+              const paidAmount = normalizeAmount(paidAmountRaw);
+              const companyName = cleanText(companyNameRaw);
+              const companyNameKey = companyName || "SEM_COLIGADA";
 
-          const fields: string[] = [];
-          if (!type) {
-            fields.push("type");
-          }
-          if (!personNameClean) {
-            fields.push("personName");
-          }
-          if (!dueDate) {
-            fields.push("dueDate");
-          }
-          if (amountOriginal === null) {
-            fields.push("amountOriginal");
-          }
-          if (hasValue(createdDateRaw) && !createdDate) {
-            fields.push("createdDate");
-          }
-          if (hasValue(paymentDateRaw) && !paymentDate) {
-            fields.push("paymentDate");
-          }
-
-          if (fields.length > 0) {
-            report.errors.push({
-              row: rowNumber,
-              message: "Campos obrigatorios ausentes ou invalidos",
-              fields,
-              raw: {
-                type: typeRaw,
-                personName: personNameRaw,
-                dueDate: dueDateRaw,
-                amountOriginal: amountRaw,
-                createdDate: createdDateRaw,
-                paymentDate: paymentDateRaw
+              const fields: string[] = [];
+              const hasTypeValue = hasValue(typeRaw);
+              if (hasTypeValue && !type) {
+                report.errors.push({
+                  row: rowNumber,
+                  message: "Tipo inválido, esperado 1 ou 2",
+                  fields: ["type"],
+                  raw: {
+                    type: typeRaw
+                  }
+                });
+                continue;
               }
-            });
-            continue;
-          }
-
-          const safeDueDate = dueDate as string;
-          const safeAmountOriginal = amountOriginal as number;
-
-          const dedupeKey = buildDedupeKey({
-            doc: personDoc,
-            name: personNameNormalized,
-            history: historyClean,
-            dueDate: safeDueDate,
-            amount: safeAmountOriginal
-          });
-
-          const existing = await tx.title.findUnique({ where: { dedupeKey } });
-          if (!existing) {
-            const vendor = await tx.vendor.upsert({
-              where: {
-                doc_name: {
-                  doc: personDoc,
-                  name: personNameClean
-                }
-              },
-              update: {
-                name: personNameClean,
-                doc: personDoc
-              },
-              create: {
-                name: personNameClean,
-                doc: personDoc
+              if (hasValue(paidAmountRaw) && paidAmount === null) {
+                report.errors.push({
+                  row: rowNumber,
+                  message: "Valor inválido",
+                  fields: ["paidAmount"],
+                  raw: {
+                    paidAmount: paidAmountRaw
+                  }
+                });
+                continue;
               }
-            });
+              if (!type) {
+                fields.push("type");
+              }
+              if (!companyName) {
+                fields.push("companyName");
+              }
+              if (!personNameClean) {
+                fields.push("personName");
+              }
+              if (!historyClean) {
+                fields.push("history");
+              }
+              if (!dueDate) {
+                fields.push("dueDate");
+              }
+              if (amountOriginal === null) {
+                fields.push("amountOriginal");
+              }
+              if (hasValue(createdDateRaw) && !createdDate) {
+                fields.push("createdDate");
+              }
+              if (hasValue(paymentDateRaw) && !paymentDate) {
+                fields.push("paymentDate");
+              }
+              if (paidAmount && paidAmount > 0 && !paymentDate) {
+                fields.push("paymentDate");
+              }
 
-            const createdTitle = await tx.title.create({
-              data: {
-                type: type ?? TitleType.PAGAR,
-                companyName: companyName || null,
-                personName: personNameClean,
-                personDoc,
+              if (fields.length > 0) {
+                report.errors.push({
+                  row: rowNumber,
+                  message: "Campos obrigatorios ausentes ou invalidos",
+                  fields,
+                  raw: {
+                    type: typeRaw,
+                    personName: personNameRaw,
+                    dueDate: dueDateRaw,
+                    amountOriginal: amountRaw,
+                    createdDate: createdDateRaw,
+                    paymentDate: paymentDateRaw,
+                    paidAmount: paidAmountRaw,
+                    companyName: companyNameRaw
+                  }
+                });
+                continue;
+              }
+
+              const safeDueDate = dueDate as string;
+              const safeAmountOriginal = amountOriginal as number;
+
+              const dedupeKey = buildDedupeKey({
+                companyName: companyNameKey,
+                doc: personDoc,
+                name: personNameNormalized,
                 history: historyClean,
-                createdDate: createdDate ? new Date(createdDate) : null,
-                dueDate: new Date(safeDueDate),
-                amountOriginal: safeAmountOriginal,
-                status: TitleStatus.ABERTO,
-                origin: "IMPORT",
-                dedupeKey,
-                vendorId: vendor.id
+                dueDate: safeDueDate,
+                amount: safeAmountOriginal
+              });
+
+              const existing = await tx.title.findUnique({ where: { dedupeKey } });
+              if (!existing) {
+                const vendor = await tx.vendor.upsert({
+                  where: {
+                    doc_name: {
+                      doc: personDoc,
+                      name: personNameClean
+                    }
+                  },
+                  update: {
+                    name: personNameClean,
+                    doc: personDoc
+                  },
+                  create: {
+                    name: personNameClean,
+                    doc: personDoc
+                  }
+                });
+
+                const createdTitle = await tx.title.create({
+                  data: {
+                    type: type ?? TitleType.PAGAR,
+                    companyName: companyName || null,
+                    personName: personNameClean,
+                    personDoc,
+                    history: historyClean,
+                    createdDate: createdDate ? new Date(createdDate) : null,
+                    dueDate: new Date(safeDueDate),
+                    amountOriginal: safeAmountOriginal,
+                    status: TitleStatus.ABERTO,
+                    origin: "IMPORT",
+                    dedupeKey,
+                    vendorId: vendor.id
+                  }
+                });
+
+                await tx.$executeRaw`
+                  UPDATE titles
+                  SET import_batch_id = ${batchId}
+                  WHERE id = ${createdTitle.id}
+                `;
+
+                await tx.auditLog.create({
+                  data: {
+                    entityType: "TITLE",
+                    entityId: createdTitle.id,
+                    eventType: "TITLE_CREATED",
+                    afterJson: JSON.stringify(createdTitle)
+                  }
+                });
+
+                if (paymentDate && paidAmount && paidAmount > 0) {
+                  const entry = await tx.entry.create({
+                    data: {
+                      titleId: createdTitle.id,
+                      dateEffective: new Date(paymentDate),
+                      amount: paidAmount,
+                      paymentMethod: PaymentMethod.TRANSFERENCIA_DEPOSITO,
+                      status: EntryStatus.ATIVO,
+                      bankAccountId: importBank?.id ?? defaultBank.id,
+                      bankAccountLabelSnapshot: "IMPORT",
+                      note: "IMPORT: baixa automática do Excel",
+                      interest: 0,
+                      fine: 0,
+                      discount: 0
+                    }
+                  });
+
+                  await tx.auditLog.create({
+                    data: {
+                      entityType: "ENTRY",
+                      entityId: entry.id,
+                      eventType: "ENTRY_CREATED",
+                      afterJson: JSON.stringify(entry)
+                    }
+                  });
+
+                  const entries = [toEntryForRules(entry)];
+                  const totalLancado = computeTotalLancado(entries);
+                  const saldo = computeSaldo(createdTitle.amountOriginal, totalLancado);
+                  const nextStatus = computeTitleStatus(TitleStatus.ABERTO, saldo, totalLancado);
+                  const paidOffDate = nextStatus === TitleStatus.QUITADO ? entry.dateEffective : null;
+
+                  await tx.title.update({
+                    where: { id: createdTitle.id },
+                    data: {
+                      status: nextStatus,
+                      paidOffDate
+                    }
+                  });
+                }
+
+                report.created += 1;
+                continue;
               }
-            });
 
-            await tx.$executeRaw`
-              UPDATE titles
-              SET import_batch_id = ${batchId}
-              WHERE id = ${createdTitle.id}
-            `;
-
-            await tx.auditLog.create({
-              data: {
-                entityType: "TITLE",
-                entityId: createdTitle.id,
-                eventType: "TITLE_CREATED",
-                afterJson: JSON.stringify(createdTitle)
-              }
-            });
-
-            if (paymentDate) {
-              const bankName = cleanText(bankPaymentRaw);
-              const normalizedBank = normalizeBankName(bankName);
-              const matchedBank = bankAccountByName.get(normalizedBank);
-
-              const entry = await tx.entry.create({
-                data: {
-                  titleId: createdTitle.id,
-                  dateEffective: new Date(paymentDate),
-                  amount: safeAmountOriginal,
-                  paymentMethod: PaymentMethod.TRANSFERENCIA_DEPOSITO,
-                  status: EntryStatus.ATIVO,
-                  bankAccountId: matchedBank?.id ?? defaultBank.id,
-                  bankAccountLabelSnapshot: bankName || matchedBank?.name || defaultBank.name
+              const vendor = await tx.vendor.upsert({
+                where: {
+                  doc_name: {
+                    doc: personDoc,
+                    name: personNameClean
+                  }
+                },
+                update: {
+                  name: personNameClean,
+                  doc: personDoc
+                },
+                create: {
+                  name: personNameClean,
+                  doc: personDoc
                 }
               });
+
+              const activeEntries = await tx.entry.count({
+                where: { titleId: existing.id, status: EntryStatus.ATIVO }
+              });
+              const entriesCount = await tx.entry.count({
+                where: { titleId: existing.id }
+              });
+
+              const updateData: Record<string, unknown> = {};
+              const blockedFields: string[] = [];
+
+              const allowAll = activeEntries === 0;
+              // Only tag reimports for IMPORT titles without entries to avoid touching manual titles.
+              const shouldTagBatch = allowAll && entriesCount === 0 && existing.origin === "IMPORT";
+
+              if (companyName) {
+                updateData.companyName = companyName;
+              }
+              if (personNameClean) {
+                updateData.personName = personNameClean;
+              }
+              if (personDoc) {
+                updateData.personDoc = personDoc;
+              }
+              if (historyClean) {
+                updateData.history = historyClean;
+              }
+              updateData.vendorId = vendor.id;
+
+              if (allowAll) {
+                if (type) {
+                  updateData.type = type;
+                }
+                if (dueDate) {
+                  updateData.dueDate = new Date(dueDate);
+                }
+                if (amountOriginal !== null) {
+                  updateData.amountOriginal = amountOriginal;
+                }
+                if (createdDate) {
+                  updateData.createdDate = new Date(createdDate);
+                }
+              } else {
+                if (type) {
+                  blockedFields.push("type");
+                }
+                if (dueDate) {
+                  blockedFields.push("due_date");
+                }
+                if (amountOriginal !== null) {
+                  blockedFields.push("amount_original");
+                }
+                if (createdDate) {
+                  blockedFields.push("created_date");
+                }
+              }
+
+              if (paymentDate && paidAmount && paidAmount > 0) {
+                if (allowAll) {
+                  const existingEntry = await tx.entry.findFirst({
+                    where: {
+                      titleId: existing.id,
+                      status: EntryStatus.ATIVO,
+                      amount: paidAmount,
+                      dateEffective: new Date(paymentDate),
+                      note: "IMPORT: baixa automática do Excel"
+                    }
+                  });
+
+                  if (!existingEntry) {
+                    const entry = await tx.entry.create({
+                      data: {
+                        titleId: existing.id,
+                        dateEffective: new Date(paymentDate),
+                        amount: paidAmount,
+                        paymentMethod: PaymentMethod.TRANSFERENCIA_DEPOSITO,
+                        status: EntryStatus.ATIVO,
+                        bankAccountId: importBank?.id ?? defaultBank.id,
+                        bankAccountLabelSnapshot: "IMPORT",
+                        note: "IMPORT: baixa automática do Excel",
+                        interest: 0,
+                        fine: 0,
+                        discount: 0
+                      }
+                    });
+
+                    await tx.auditLog.create({
+                      data: {
+                        entityType: "ENTRY",
+                        entityId: entry.id,
+                        eventType: "ENTRY_CREATED",
+                        afterJson: JSON.stringify(entry)
+                      }
+                    });
+
+                    const entries = [toEntryForRules(entry)];
+                    const totalLancado = computeTotalLancado(entries);
+                    const baseAmount = amountOriginal ?? existing.amountOriginal;
+                    const saldo = computeSaldo(baseAmount, totalLancado);
+                    const nextStatus = computeTitleStatus(existing.status as TitleStatus, saldo, totalLancado);
+                    const paidOffDate = nextStatus === TitleStatus.QUITADO ? entry.dateEffective : null;
+
+                    updateData.status = nextStatus;
+                    updateData.paidOffDate = paidOffDate;
+                  }
+                } else {
+                  blockedFields.push("entry");
+                }
+              }
+
+              if (blockedFields.length > 0) {
+                report.blockedFields.push({ titleId: existing.id, fields: blockedFields });
+              }
+
+              const hasUpdates = Object.keys(updateData).length > 0;
+              if (!hasUpdates) {
+                report.skipped += 1;
+                continue;
+              }
+
+              const updated = await tx.title.update({
+                where: { id: existing.id },
+                data: updateData
+              });
+
+              if (shouldTagBatch) {
+                await tx.$executeRaw`
+                  UPDATE titles
+                  SET import_batch_id = ${batchId}
+                  WHERE id = ${updated.id}
+                `;
+              }
 
               await tx.auditLog.create({
                 data: {
-                  entityType: "ENTRY",
-                  entityId: entry.id,
-                  eventType: "ENTRY_CREATED",
-                  afterJson: JSON.stringify(entry)
+                  entityType: "TITLE",
+                  entityId: updated.id,
+                  eventType: "TITLE_UPDATED",
+                  beforeJson: JSON.stringify(existing),
+                  afterJson: JSON.stringify(updated)
                 }
               });
 
-              const entries = [toEntryForRules(entry)];
-              const totalLancado = computeTotalLancado(entries);
-              const saldo = computeSaldo(createdTitle.amountOriginal, totalLancado);
-              const nextStatus = computeTitleStatus(TitleStatus.ABERTO, saldo, totalLancado);
-              const paidOffDate = nextStatus === TitleStatus.QUITADO ? entry.dateEffective : null;
-
-              await tx.title.update({
-                where: { id: createdTitle.id },
-                data: {
-                  status: nextStatus,
-                  paidOffDate
-                }
+              report.updated += 1;
+            } catch (error) {
+              report.errors.push({
+                row: rowNumber,
+                message: error instanceof Error ? error.message : "Erro desconhecido",
+                fields: [],
+                raw: error instanceof Error ? { error: error.message } : undefined
               });
             }
-
-            report.created += 1;
-            continue;
           }
-
-          const vendor = await tx.vendor.upsert({
-            where: {
-              doc_name: {
-                doc: personDoc,
-                name: personNameClean
-              }
-            },
-            update: {
-              name: personNameClean,
-              doc: personDoc
-            },
-            create: {
-              name: personNameClean,
-              doc: personDoc
-            }
-          });
-
-          const activeEntries = await tx.entry.count({
-            where: { titleId: existing.id, status: EntryStatus.ATIVO }
-          });
-          const entriesCount = await tx.entry.count({
-            where: { titleId: existing.id }
-          });
-
-          const updateData: Record<string, unknown> = {};
-          const blockedFields: string[] = [];
-
-          const allowAll = activeEntries === 0;
-          // Only tag reimports for IMPORT titles without entries to avoid touching manual titles.
-          const shouldTagBatch = allowAll && entriesCount === 0 && existing.origin === "IMPORT";
-
-          if (companyName) {
-            updateData.companyName = companyName;
-          }
-          if (personNameClean) {
-            updateData.personName = personNameClean;
-          }
-          if (personDoc) {
-            updateData.personDoc = personDoc;
-          }
-          if (historyClean) {
-            updateData.history = historyClean;
-          }
-          updateData.vendorId = vendor.id;
-
-          if (allowAll) {
-            if (type) {
-              updateData.type = type;
-            }
-            if (dueDate) {
-              updateData.dueDate = new Date(dueDate);
-            }
-            if (amountOriginal !== null) {
-              updateData.amountOriginal = amountOriginal;
-            }
-            if (createdDate) {
-              updateData.createdDate = new Date(createdDate);
-            }
-          } else {
-            if (type) {
-              blockedFields.push("type");
-            }
-            if (dueDate) {
-              blockedFields.push("due_date");
-            }
-            if (amountOriginal !== null) {
-              blockedFields.push("amount_original");
-            }
-            if (createdDate) {
-              blockedFields.push("created_date");
-            }
-          }
-
-          if (blockedFields.length > 0) {
-            report.blockedFields.push({ titleId: existing.id, fields: blockedFields });
-          }
-
-          const hasUpdates = Object.keys(updateData).length > 0;
-          if (!hasUpdates) {
-            report.skipped += 1;
-            continue;
-          }
-
-          const updated = await tx.title.update({
-            where: { id: existing.id },
-            data: updateData
-          });
-
-          if (shouldTagBatch) {
-            await tx.$executeRaw`
-              UPDATE titles
-              SET import_batch_id = ${batchId}
-              WHERE id = ${updated.id}
-            `;
-          }
-
-          await tx.auditLog.create({
-            data: {
-              entityType: "TITLE",
-              entityId: updated.id,
-              eventType: "TITLE_UPDATED",
-              beforeJson: JSON.stringify(existing),
-              afterJson: JSON.stringify(updated)
-            }
-          });
-
-          report.updated += 1;
-          } catch (error) {
-            report.errors.push({
-              row: rowNumber,
-              message: error instanceof Error ? error.message : "Erro desconhecido",
-              fields: [],
-              raw: error instanceof Error ? { error: error.message } : undefined
-            });
-          }
-        }
-      });
+        });
+      }
     } finally {
       await this.prisma.$executeRaw`
         UPDATE import_batches

@@ -10,12 +10,16 @@ export function normalizeName(value: unknown): string {
   return text.toUpperCase();
 }
 
+export function normalizeCompanyName(value: unknown): string {
+  return normalizeName(value);
+}
+
 export function normalizeHistory(value: unknown): string {
   return String(value ?? "").trim().replace(SPACE_REGEX, " ");
 }
 
 const ISO_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
-const BR_DATE_REGEX = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+const US_DATE_REGEX = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/;
 
 function toDateOnlyUtc(date: Date): string {
   const year = date.getUTCFullYear();
@@ -54,21 +58,27 @@ export function normalizeDate(value: unknown): string | null {
       return null;
     }
 
+    if (/^\d+(\.\d+)?$/.test(trimmed)) {
+      const numeric = Number(trimmed);
+      if (Number.isFinite(numeric)) {
+        const excelEpoch = Date.UTC(1899, 11, 30);
+        const days = Math.floor(numeric);
+        const date = new Date(excelEpoch + days * 24 * 60 * 60 * 1000);
+        return toDateOnlyUtc(date);
+      }
+    }
+
     const isoMatch = trimmed.match(ISO_DATE_REGEX);
     if (isoMatch) {
       const [, year, month, day] = isoMatch;
       return buildUtcDateOnly(Number(year), Number(month), Number(day));
     }
 
-    const brMatch = trimmed.match(BR_DATE_REGEX);
-    if (brMatch) {
-      const [, day, month, year] = brMatch;
-      return buildUtcDateOnly(Number(year), Number(month), Number(day));
-    }
-
-    const parsed = new Date(trimmed);
-    if (!Number.isNaN(parsed.getTime())) {
-      return toDateOnlyUtc(parsed);
+    const usMatch = trimmed.match(US_DATE_REGEX);
+    if (usMatch) {
+      const [, month, day, yearRaw] = usMatch;
+      const yearNumber = yearRaw.length === 2 ? 2000 + Number(yearRaw) : Number(yearRaw);
+      return buildUtcDateOnly(yearNumber, Number(month), Number(day));
     }
   }
 
@@ -90,7 +100,13 @@ export function normalizeAmount(value: unknown): number | null {
     const hasDot = cleaned.includes(".");
 
     if (hasComma && hasDot) {
-      cleaned = cleaned.replace(/\./g, "").replace(/,/g, ".");
+      const lastComma = cleaned.lastIndexOf(",");
+      const lastDot = cleaned.lastIndexOf(".");
+      if (lastComma > lastDot) {
+        cleaned = cleaned.replace(/\./g, "").replace(/,/g, ".");
+      } else {
+        cleaned = cleaned.replace(/,/g, "");
+      }
     } else if (hasComma) {
       cleaned = cleaned.replace(/,/g, ".");
     }
@@ -110,6 +126,7 @@ export function normalizeAmount(value: unknown): number | null {
 }
 
 export function buildDedupeKey(params: {
+  companyName: string;
   doc: string;
   name: string;
   history: string;
@@ -117,7 +134,7 @@ export function buildDedupeKey(params: {
   amount: number;
 }): string {
   const amountText = params.amount.toFixed(2);
-  return `${params.doc}|${params.name}|${params.history}|${params.dueDate}|${amountText}`;
+  return `${params.companyName}|${params.doc}|${params.name}|${params.history}|${params.dueDate}|${amountText}`;
 }
 
 export function normalizeBankName(value: unknown): string {
