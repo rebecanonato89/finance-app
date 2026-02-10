@@ -115,18 +115,49 @@ async function applyMigrationSql(prisma: PrismaClient, sql: string) {
   }
 }
 
-async function ensureSchema(prisma: PrismaClient) {
+async function tableExists(prisma: PrismaClient, table: string): Promise<boolean> {
   const rows = await prisma.$queryRawUnsafe<Array<{ name: string }>>(
-    "SELECT name FROM sqlite_master WHERE type='table' AND name='titles'"
+    `SELECT name FROM sqlite_master WHERE type='table' AND name='${table}'`
   );
-  if (rows.length > 0) {
-    return;
-  }
+  return rows.length > 0;
+}
 
+async function columnExists(prisma: PrismaClient, table: string, column: string): Promise<boolean> {
+  const rows = await prisma.$queryRawUnsafe<Array<{ name: string }>>(
+    `PRAGMA table_info("${table}")`
+  );
+  return rows.some((row) => row.name === column);
+}
+
+const MIGRATION_CHECKS: Record<string, (prisma: PrismaClient) => Promise<boolean>> = {
+  "20260206161618_init": async (prisma) => !(await tableExists(prisma, "titles")),
+  "20260208120000_vendors_bank_accounts": async (prisma) => {
+    const hasVendors = await tableExists(prisma, "vendors");
+    const hasVendorId = await columnExists(prisma, "titles", "vendor_id");
+    return !(hasVendors && hasVendorId);
+  },
+  "20260208121500_bank_account_fields": async (prisma) => {
+    const hasAgency = await columnExists(prisma, "bank_accounts", "agency");
+    const hasAccountNumber = await columnExists(prisma, "bank_accounts", "account_number");
+    const hasInitialBalance = await columnExists(prisma, "bank_accounts", "initial_balance");
+    return !(hasAgency && hasAccountNumber && hasInitialBalance);
+  }
+};
+
+async function ensureMigrations(prisma: PrismaClient) {
   const migrationsPath = resolveMigrationsPath();
   if (!fs.existsSync(migrationsPath)) {
     throw new Error("Migrations folder not found");
   }
+
+  await prisma.$executeRawUnsafe(
+    "CREATE TABLE IF NOT EXISTS _app_migrations (id TEXT PRIMARY KEY, applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+  );
+
+  const appliedRows = await prisma.$queryRawUnsafe<Array<{ id: string }>>(
+    "SELECT id FROM _app_migrations"
+  );
+  const applied = new Set(appliedRows.map((row) => row.id));
 
   const migrationFolders = fs
     .readdirSync(migrationsPath)
@@ -134,12 +165,29 @@ async function ensureSchema(prisma: PrismaClient) {
     .sort();
 
   for (const folder of migrationFolders) {
+    if (applied.has(folder)) {
+      continue;
+    }
+
+    const shouldApplyCheck = MIGRATION_CHECKS[folder];
+    const shouldApply = shouldApplyCheck ? await shouldApplyCheck(prisma) : true;
+
+    if (!shouldApply) {
+      await prisma.$executeRawUnsafe(
+        `INSERT INTO _app_migrations (id) VALUES ('${folder}')`
+      );
+      continue;
+    }
+
     const migrationFile = path.join(migrationsPath, folder, "migration.sql");
     if (!fs.existsSync(migrationFile)) {
-      continue;
+      throw new Error(`Migration file not found: ${folder}`);
     }
     const sql = fs.readFileSync(migrationFile, "utf8");
     await applyMigrationSql(prisma, sql);
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO _app_migrations (id) VALUES ('${folder}')`
+    );
   }
 }
 
@@ -150,7 +198,7 @@ export async function getPrismaClient() {
 
   process.env.DATABASE_URL = resolveDatabaseUrl();
   prismaClient = prisma;
-  await ensureSchema(prismaClient);
+  await ensureMigrations(prismaClient);
   return prismaClient;
 }
 

@@ -1,16 +1,20 @@
 import prisma from "../lib/prisma";
+import { computeEntryTotal, computeSaldo, computeTitleStatus, computeTotalLancado } from "../../shared/rules";
 import {
-  computeSaldo,
-  computeTitleStatus,
-  computeTotalLancado
-} from "../../shared/rules";
-import { CreateEntryDto, Entry, EntryStatus, TitleStatus } from "../../shared/types";
+  CreateEntryDto,
+  Entry,
+  EntryStatus,
+  StatementEntry,
+  TitleStatus,
+  TitleType
+} from "../../shared/types";
 
 type PrismaClient = typeof prisma;
 
 export interface EntryService {
   create(dto: CreateEntryDto): Promise<Entry>;
   listByTitle(titleId: string): Promise<Entry[]>;
+  listRecent(days: number): Promise<StatementEntry[]>;
   getById(id: string): Promise<Entry | null>;
   cancel(id: string, reason?: string): Promise<Entry | null>;
 }
@@ -25,7 +29,7 @@ function toEntry(record: {
   interest: number;
   fine: number;
   discount: number;
-  bankAccountId: string | null;
+  bankAccountId: string;
   bankAccountLabelSnapshot: string | null;
   note: string | null;
   createdAt: Date;
@@ -62,6 +66,9 @@ export class PrismaEntryService implements EntryService {
     }
     if (!Number.isFinite(dto.amount) || dto.amount <= 0) {
       throw new Error("Valor invalido");
+    }
+    if (!dto.bankAccountId) {
+      throw new Error("Conta bancaria obrigatoria");
     }
     if ((dto.interest ?? 0) < 0 || (dto.fine ?? 0) < 0 || (dto.discount ?? 0) < 0) {
       throw new Error("Juros/multa/desconto invalidos");
@@ -136,10 +143,10 @@ export class PrismaEntryService implements EntryService {
         amount: dto.amount,
         paymentMethod: dto.paymentMethod,
         status: EntryStatus.ATIVO,
+        bankAccountId: dto.bankAccountId,
         interest: dto.interest ?? 0,
         fine: dto.fine ?? 0,
         discount: dto.discount ?? 0,
-        bankAccountId: dto.bankAccountId ?? null,
         bankAccountLabelSnapshot: dto.bankAccountLabelSnapshot ?? null,
         note: dto.note ?? null
       }
@@ -155,6 +162,62 @@ export class PrismaEntryService implements EntryService {
     });
 
     return records.map(toEntry);
+  }
+
+  async listRecent(days: number): Promise<StatementEntry[]> {
+    const safeDays = Number.isFinite(days) && days > 0 ? Math.floor(days) : 30;
+    const since = new Date();
+    since.setDate(since.getDate() - safeDays);
+
+    const records = await this.prisma.entry.findMany({
+      where: {
+        status: EntryStatus.ATIVO,
+        dateEffective: { gte: since }
+      },
+      include: {
+        title: {
+          select: { type: true, personName: true, history: true }
+        }
+      },
+      orderBy: [{ dateEffective: "desc" }, { createdAt: "desc" }]
+    });
+
+    return records.map((record) => {
+      const entry: Entry = {
+        id: record.id,
+        titleId: record.titleId,
+        dateEffective: record.dateEffective.toISOString(),
+        amount: record.amount,
+        paymentMethod: record.paymentMethod as Entry["paymentMethod"],
+        status: record.status as Entry["status"],
+        interest: record.interest,
+        fine: record.fine,
+        discount: record.discount,
+        bankAccountId: record.bankAccountId,
+        bankAccountLabelSnapshot: record.bankAccountLabelSnapshot,
+        note: record.note,
+        createdAt: record.createdAt.toISOString(),
+        updatedAt: record.updatedAt.toISOString()
+      };
+      return {
+        id: record.id,
+        titleId: record.titleId,
+        type: record.title.type as TitleType,
+        personName: record.title.personName,
+        history: record.title.history,
+        dateEffective: record.dateEffective.toISOString(),
+        amount: record.amount,
+        interest: record.interest,
+        fine: record.fine,
+        discount: record.discount,
+        total: computeEntryTotal(entry),
+        paymentMethod: record.paymentMethod as StatementEntry["paymentMethod"],
+        status: record.status as StatementEntry["status"],
+        bankAccountLabelSnapshot: record.bankAccountLabelSnapshot,
+        note: record.note,
+        createdAt: record.createdAt.toISOString()
+      };
+    });
   }
 
   async getById(id: string): Promise<Entry | null> {

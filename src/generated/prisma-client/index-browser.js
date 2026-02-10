@@ -132,8 +132,20 @@ exports.Prisma.TitleScalarFieldEnum = {
   paidOffDate: 'paidOffDate',
   origin: 'origin',
   dedupeKey: 'dedupeKey',
+  vendorId: 'vendorId',
+  importBatchId: 'importBatchId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ImportBatchScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  fileName: 'fileName',
+  note: 'note',
+  statsCreated: 'statsCreated',
+  statsUpdated: 'statsUpdated',
+  statsSkipped: 'statsSkipped'
 };
 
 exports.Prisma.EntryScalarFieldEnum = {
@@ -156,7 +168,19 @@ exports.Prisma.EntryScalarFieldEnum = {
 exports.Prisma.BankAccountScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  agency: 'agency',
+  accountNumber: 'accountNumber',
+  initialBalance: 'initialBalance',
   isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VendorScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  doc: 'doc',
+  defaultBankAccountId: 'defaultBankAccountId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -221,8 +245,10 @@ exports.AuditEntityType = exports.$Enums.AuditEntityType = {
 
 exports.Prisma.ModelName = {
   Title: 'Title',
+  ImportBatch: 'ImportBatch',
   Entry: 'Entry',
   BankAccount: 'BankAccount',
+  Vendor: 'Vendor',
   AuditLog: 'AuditLog'
 };
 

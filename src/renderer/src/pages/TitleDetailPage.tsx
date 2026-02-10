@@ -10,6 +10,7 @@ import {
   DialogContent,
   DialogTitle,
   FormControl,
+  FormHelperText,
   InputLabel,
   MenuItem,
   Select,
@@ -17,9 +18,10 @@ import {
   Tab,
   Tabs,
   TextField,
+  Tooltip,
   Typography
 } from "@mui/material";
-import { ArrowBack, Add, Cancel } from "@mui/icons-material";
+import { ArrowBack, Add, Cancel, Undo } from "@mui/icons-material";
 import { DataGrid, GridActionsCellItem, GridColDef } from "@mui/x-data-grid";
 import { useNavigate, useParams } from "react-router-dom";
 import { financeApi } from "../api/financeApi";
@@ -35,7 +37,9 @@ import {
   EntryStatus,
   PaymentMethod,
   Title,
-  TitleStatus
+  TitleStatus,
+  TitleType,
+  Vendor
 } from "../types";
 
 function dateOnly(value?: string | null) {
@@ -52,6 +56,11 @@ function dateTime(value?: string | null) {
   }
   return parsed.toLocaleString("pt-BR");
 }
+
+const currencyFormatter = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL"
+});
 
 function parseJson<T>(value?: string | null): T | null {
   if (!value) {
@@ -102,6 +111,7 @@ export function TitleDetailPage() {
   const [title, setTitle] = useState<Title | null>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
+  const [vendor, setVendor] = useState<Vendor | null>(null);
   const [history, setHistory] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState(0);
@@ -109,12 +119,19 @@ export function TitleDetailPage() {
   const [confirmCancelTitle, setConfirmCancelTitle] = useState(false);
   const [confirmCancelEntry, setConfirmCancelEntry] = useState<Entry | null>(null);
   const [entryErrors, setEntryErrors] = useState<Record<string, string>>({});
+  const [entryBankText, setEntryBankText] = useState("");
+  const [reopenOpen, setReopenOpen] = useState(false);
+  const [reopenEntryId, setReopenEntryId] = useState("");
+  const [reopenReason, setReopenReason] = useState("");
+  const [reopenError, setReopenError] = useState("");
+  const [reopenReasonError, setReopenReasonError] = useState("");
 
   const [entryForm, setEntryForm] = useState<CreateEntryDto>({
     titleId: id ?? "",
     dateEffective: new Date().toISOString().slice(0, 10),
     amount: 0,
     paymentMethod: PaymentMethod.TRANSFERENCIA_DEPOSITO,
+    bankAccountId: "",
     interest: 0,
     fine: 0,
     discount: 0
@@ -134,7 +151,13 @@ export function TitleDetailPage() {
       const found = titles.find((item) => item.id === id) ?? null;
       setTitle(found);
       setEntries(entriesList);
-      setAccounts(bankList);
+      setAccounts(bankList.filter((account) => account.isActive));
+      if (found?.vendorId) {
+        const vendorResult = await financeApi.getVendor(found.vendorId);
+        setVendor(vendorResult);
+      } else {
+        setVendor(null);
+      }
       const historyList = await financeApi.listTitleHistory(id);
       setHistory(historyList);
     } catch (error) {
@@ -147,6 +170,50 @@ export function TitleDetailPage() {
   useEffect(() => {
     void loadData();
   }, [id]);
+
+  useEffect(() => {
+    if (!title || accounts.length === 0) {
+      return;
+    }
+    if (entryForm.bankAccountId) {
+      return;
+    }
+    const preferredId =
+      title.type === TitleType.PAGAR && vendor?.defaultBankAccountId ? vendor.defaultBankAccountId : accounts[0].id;
+    const account = accounts.find((item) => item.id === preferredId) ?? accounts[0];
+    setEntryForm((prev) => ({
+      ...prev,
+      bankAccountId: account.id,
+      bankAccountLabelSnapshot: account.name
+    }));
+  }, [accounts, entryForm.bankAccountId, title, vendor]);
+
+  useEffect(() => {
+    if (!reopenOpen) {
+      return;
+    }
+    const activeEntries = entries.filter((entry) => entry.status === EntryStatus.ATIVO);
+    if (activeEntries.length === 1) {
+      setReopenEntryId(activeEntries[0].id);
+    } else if (!activeEntries.find((entry) => entry.id === reopenEntryId)) {
+      setReopenEntryId("");
+    }
+  }, [entries, reopenEntryId, reopenOpen]);
+
+  const buildEntryNote = (bankText: string, existingNote?: string | null) => {
+    const bank = bankText.trim();
+    const note = (existingNote ?? "").trim();
+    if (bank && note) {
+      return `BANCO: ${bank} | ${note}`;
+    }
+    if (bank) {
+      return `BANCO: ${bank}`;
+    }
+    if (note) {
+      return note;
+    }
+    return undefined;
+  };
 
   const columns = useMemo<GridColDef[]>(
     () => [
@@ -192,6 +259,25 @@ export function TitleDetailPage() {
         minWidth: 160
       },
       {
+        field: "note",
+        headerName: "Observacao",
+        flex: 1,
+        minWidth: 180,
+        renderCell: (params) => {
+          const value = String(params.value ?? "").trim();
+          if (!value) {
+            return "-";
+          }
+          return (
+            <Tooltip title={value} placement="top">
+              <Typography variant="body2" noWrap>
+                {value}
+              </Typography>
+            </Tooltip>
+          );
+        }
+      },
+      {
         field: "status",
         headerName: "Status",
         width: 120,
@@ -233,6 +319,9 @@ export function TitleDetailPage() {
       if (Number(entryForm.amount) <= 0) {
         errors.amount = "Informe um valor valido";
       }
+      if (!entryForm.bankAccountId) {
+        errors.bankAccountId = "Informe a conta";
+      }
       setEntryErrors(errors);
       if (Object.keys(errors).length > 0) {
         return;
@@ -243,11 +332,13 @@ export function TitleDetailPage() {
         amount: Number(entryForm.amount),
         interest: Number(entryForm.interest ?? 0),
         fine: Number(entryForm.fine ?? 0),
-        discount: Number(entryForm.discount ?? 0)
+        discount: Number(entryForm.discount ?? 0),
+        note: buildEntryNote(entryBankText, entryForm.note)
       };
       await financeApi.addEntry(dto);
       showToast("Lançamento adicionado", "success");
       setOpenEntry(false);
+      setEntryBankText("");
       await loadData();
     } catch (error) {
       showToast(String(error), "error");
@@ -262,6 +353,37 @@ export function TitleDetailPage() {
       await financeApi.cancelEntry(confirmCancelEntry.id, reason);
       showToast("Lançamento cancelado", "success");
       setConfirmCancelEntry(null);
+      await loadData();
+    } catch (error) {
+      showToast(String(error), "error");
+    }
+  };
+
+  const handleReopen = async () => {
+    const activeEntries = entries.filter((entry) => entry.status === EntryStatus.ATIVO);
+    if (activeEntries.length === 0) {
+      setReopenError("Nenhum lancamento ativo encontrado.");
+      setReopenReasonError("");
+      return;
+    }
+    if (!reopenEntryId) {
+      setReopenError("Selecione um lancamento para cancelar.");
+      setReopenReasonError("");
+      return;
+    }
+    if (!reopenReason.trim()) {
+      setReopenReasonError("Informe o motivo.");
+      return;
+    }
+    try {
+      const reason = reopenReason.trim();
+      await financeApi.cancelEntry(reopenEntryId, reason);
+      showToast("Quitacao reaberta", "success");
+      setReopenOpen(false);
+      setReopenReason("");
+      setReopenEntryId("");
+      setReopenError("");
+      setReopenReasonError("");
       await loadData();
     } catch (error) {
       showToast(String(error), "error");
@@ -301,10 +423,36 @@ export function TitleDetailPage() {
         </Button>
         <Typography variant="h5">{title.personName}</Typography>
         <StatusChip status={title.status} />
+        {title.status === TitleStatus.QUITADO ? (
+          <Button size="small" variant="outlined" startIcon={<Undo />} onClick={() => setReopenOpen(true)}>
+            Reabrir
+          </Button>
+        ) : null}
         {title.isOverdue ? <Chip color="error" label="Atrasado" /> : null}
       </Stack>
 
       <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
+        <Card sx={{ flex: 1 }}>
+          <CardContent>
+            <Typography variant="overline">Detalhes</Typography>
+            <Stack spacing={1} mt={1}>
+              <Box display="flex" justifyContent="space-between">
+                <Typography>Documento</Typography>
+                <Typography>{title.personDoc}</Typography>
+              </Box>
+              <Box display="flex" justifyContent="space-between">
+                <Typography>Coligada</Typography>
+                <Typography>{title.companyName?.trim() || "-"}</Typography>
+              </Box>
+              <Box>
+                <Typography>Histórico</Typography>
+                <Typography sx={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                  {title.history?.trim() || "-"}
+                </Typography>
+              </Box>
+            </Stack>
+          </CardContent>
+        </Card>
         <Card sx={{ flex: 1 }}>
           <CardContent>
             <Typography variant="overline">Valores</Typography>
@@ -412,7 +560,74 @@ export function TitleDetailPage() {
         </Card>
       )}
 
-      <Dialog open={openEntry} onClose={() => setOpenEntry(false)} fullWidth maxWidth="sm">
+      <Dialog
+        open={reopenOpen}
+        onClose={() => {
+          setReopenOpen(false);
+          setReopenError("");
+          setReopenReasonError("");
+        }}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Reabrir quitacao</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} mt={1}>
+            <FormControl fullWidth error={Boolean(reopenError)}>
+              <InputLabel>Lancamento</InputLabel>
+              <Select
+                label="Lancamento"
+                value={reopenEntryId}
+                onChange={(event) => {
+                  setReopenEntryId(String(event.target.value));
+                  setReopenError("");
+                }}
+              >
+                {entries
+                  .filter((entry) => entry.status === EntryStatus.ATIVO)
+                  .map((entry) => {
+                    const total = entry.amount + entry.interest + entry.fine - entry.discount;
+                    return (
+                      <MenuItem key={entry.id} value={entry.id}>
+                        {dateOnly(entry.dateEffective)} - {currencyFormatter.format(total)}
+                      </MenuItem>
+                    );
+                  })}
+              </Select>
+              {reopenError ? <FormHelperText>{reopenError}</FormHelperText> : null}
+            </FormControl>
+            <TextField
+              label="Motivo"
+              value={reopenReason}
+              onChange={(event) => {
+                setReopenReason(event.target.value);
+                setReopenReasonError("");
+              }}
+              error={Boolean(reopenReasonError)}
+              helperText={reopenReasonError}
+              multiline
+              minRows={2}
+              placeholder="Descreva o motivo da reabertura"
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setReopenOpen(false)}>Cancelar</Button>
+          <Button variant="contained" onClick={handleReopen}>
+            Confirmar
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={openEntry}
+        onClose={() => {
+          setOpenEntry(false);
+          setEntryBankText("");
+        }}
+        fullWidth
+        maxWidth="sm"
+      >
         <DialogTitle>Novo lancamento</DialogTitle>
         <DialogContent>
           <Stack spacing={2} mt={1}>
@@ -449,13 +664,14 @@ export function TitleDetailPage() {
                 ))}
               </Select>
             </FormControl>
-            <FormControl fullWidth>
+            <FormControl fullWidth error={Boolean(entryErrors.bankAccountId)}>
               <InputLabel>Conta bancaria</InputLabel>
               <Select
                 label="Conta bancaria"
-                value={entryForm.bankAccountId ?? ""}
+                value={entryForm.bankAccountId}
+                disabled={accounts.length === 0}
                 onChange={(event) => {
-                  const accountId = event.target.value || null;
+                  const accountId = String(event.target.value);
                   const account = accounts.find((item) => item.id === accountId);
                   setEntryForm((prev) => ({
                     ...prev,
@@ -464,13 +680,13 @@ export function TitleDetailPage() {
                   }));
                 }}
               >
-                <MenuItem value="">Sem conta</MenuItem>
                 {accounts.map((account) => (
                   <MenuItem key={account.id} value={account.id}>
                     {account.name}
                   </MenuItem>
                 ))}
               </Select>
+              {entryErrors.bankAccountId ? <FormHelperText>{entryErrors.bankAccountId}</FormHelperText> : null}
             </FormControl>
             <TextField
               label="Juros"
@@ -490,11 +706,23 @@ export function TitleDetailPage() {
               value={entryForm.discount}
               onChange={(event) => setEntryForm((prev) => ({ ...prev, discount: Number(event.target.value) }))}
             />
+            <TextField
+              label="Banco do lancamento"
+              value={entryBankText}
+              onChange={(event) => setEntryBankText(event.target.value)}
+            />
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenEntry(false)}>Cancelar</Button>
-          <Button variant="contained" onClick={handleAddEntry}>
+          <Button
+            onClick={() => {
+              setOpenEntry(false);
+              setEntryBankText("");
+            }}
+          >
+            Cancelar
+          </Button>
+          <Button variant="contained" onClick={handleAddEntry} disabled={accounts.length === 0}>
             Salvar
           </Button>
         </DialogActions>

@@ -14,7 +14,10 @@ import {
   Title,
   TitleFilter,
   TitleOrigin,
-  TitleStatus
+  TitleStatus,
+  TitleType,
+  DashboardSummary,
+  DashboardSummaryFilter
 } from "../../shared/types";
 
 type PrismaClient = typeof prisma;
@@ -24,6 +27,8 @@ export interface TitleService {
   list(filter?: TitleFilter): Promise<Title[]>;
   getById(id: string): Promise<Title | null>;
   cancel(id: string): Promise<Title | null>;
+  getDashboardSummary(filter?: DashboardSummaryFilter): Promise<DashboardSummary>;
+  listCompanies(): Promise<string[]>;
 }
 
 let overdueSampleLogged = false;
@@ -51,9 +56,10 @@ function toTitle(record: {
   paidOffDate: Date | null;
   origin: string;
   dedupeKey: string;
+  vendorId: string | null;
   createdAt: Date;
   updatedAt: Date;
-}): Omit<Title, "totalLancado" | "saldo" | "isOverdue"> {
+}): Omit<Title, "totalLancado" | "paidAmount" | "saldo" | "isOverdue"> {
   return {
     id: record.id,
     type: record.type as Title["type"],
@@ -68,6 +74,7 @@ function toTitle(record: {
     paidOffDate: record.paidOffDate ? record.paidOffDate.toISOString() : null,
     origin: record.origin as TitleOrigin,
     dedupeKey: record.dedupeKey,
+    vendorId: record.vendorId,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString()
   };
@@ -83,7 +90,7 @@ function toEntryForRules(record: {
   interest: number;
   fine: number;
   discount: number;
-  bankAccountId: string | null;
+  bankAccountId: string;
   bankAccountLabelSnapshot: string | null;
   note: string | null;
   createdAt: Date;
@@ -108,11 +115,12 @@ function toEntryForRules(record: {
 }
 
 function enrichTitle(
-  base: Omit<Title, "totalLancado" | "saldo" | "isOverdue">,
+  base: Omit<Title, "totalLancado" | "paidAmount" | "saldo" | "isOverdue">,
   entries: Entry[],
   today: Date
 ): Title {
   const totalLancado = computeTotalLancado(entries);
+  const paidAmount = Math.max(0, totalLancado);
   const saldo = computeSaldo(base.amountOriginal, totalLancado);
   const status = computeTitleStatus(base.status, saldo, totalLancado);
   const isOverdue = computeIsOverdue(base.dueDate, status, today);
@@ -121,8 +129,65 @@ function enrichTitle(
     ...base,
     status,
     totalLancado,
+    paidAmount,
     saldo,
     isOverdue
+  };
+}
+
+function normalizeCompanyFilter(companyName?: string | null): string | undefined {
+  if (!companyName) {
+    return undefined;
+  }
+  const trimmed = companyName.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+function computeDashboardSummary(titles: Title[]): DashboardSummary {
+  let recebidoQuitado = 0;
+  let pagoQuitado = 0;
+  let aReceberAberto = 0;
+  let aPagarAberto = 0;
+  let atrasadoPagar = 0;
+  let atrasadoReceber = 0;
+
+  for (const title of titles) {
+    const isOpen = title.status === TitleStatus.ABERTO || title.status === TitleStatus.PARCIAL;
+    const isQuitado = title.status === TitleStatus.QUITADO;
+
+    if (isQuitado) {
+      if (title.type === TitleType.RECEBER) {
+        recebidoQuitado += title.totalLancado;
+      } else {
+        pagoQuitado += title.totalLancado;
+      }
+    }
+
+    if (isOpen) {
+      if (title.type === TitleType.RECEBER) {
+        aReceberAberto += title.saldo;
+      } else {
+        aPagarAberto += title.saldo;
+      }
+
+      if (title.isOverdue) {
+        if (title.type === TitleType.RECEBER) {
+          atrasadoReceber += title.saldo;
+        } else {
+          atrasadoPagar += title.saldo;
+        }
+      }
+    }
+  }
+
+  return {
+    saldoEmConta: recebidoQuitado - pagoQuitado,
+    recebidoQuitado,
+    pagoQuitado,
+    aReceberAberto,
+    aPagarAberto,
+    atrasadoPagar,
+    atrasadoReceber
   };
 }
 
@@ -168,7 +233,8 @@ export class PrismaTitleService implements TitleService {
         status: TitleStatus.ABERTO,
         paidOffDate: dto.paidOffDate ? new Date(dto.paidOffDate) : null,
         origin: dto.origin ?? ("MANUAL" as TitleOrigin),
-        dedupeKey: dto.dedupeKey ?? randomUUID()
+        dedupeKey: dto.dedupeKey ?? randomUUID(),
+        vendorId: dto.vendorId ?? null
       }
     });
 
@@ -178,10 +244,12 @@ export class PrismaTitleService implements TitleService {
   async list(filter?: TitleFilter): Promise<Title[]> {
     const today = new Date();
     logOverdueSample(today);
+    const companyName = normalizeCompanyFilter(filter?.companyName);
     const records = await this.prisma.title.findMany({
       where: {
         type: filter?.type,
-        status: filter?.status
+        status: filter?.status,
+        companyName
       },
       orderBy: {
         createdAt: "desc"
@@ -241,5 +309,28 @@ export class PrismaTitleService implements TitleService {
     const entryRecords = await this.prisma.entry.findMany({ where: { titleId: id } });
     const entries = entryRecords.map(toEntryForRules);
     return enrichTitle(toTitle(updated), entries, today);
+  }
+
+  async getDashboardSummary(filter?: DashboardSummaryFilter): Promise<DashboardSummary> {
+    const titles = await this.list({ companyName: normalizeCompanyFilter(filter?.companyName) });
+    return computeDashboardSummary(titles);
+  }
+
+  async listCompanies(): Promise<string[]> {
+    const records = await this.prisma.title.findMany({
+      where: { companyName: { not: null } },
+      select: { companyName: true },
+      distinct: ["companyName"],
+      orderBy: { companyName: "asc" }
+    });
+
+    const unique = new Set<string>();
+    for (const record of records) {
+      const name = (record.companyName ?? "").trim();
+      if (name) {
+        unique.add(name);
+      }
+    }
+    return Array.from(unique);
   }
 }

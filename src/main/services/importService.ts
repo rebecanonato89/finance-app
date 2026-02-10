@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
 import xlsx from "xlsx";
 import prisma from "../lib/prisma";
 import {
@@ -23,7 +25,16 @@ import {
 type PrismaClient = typeof prisma;
 
 const HEADER_ALIASES: Record<string, string[]> = {
-  companyName: ["nome nossa empresa", "nome da empresa", "empresa", "nossa empresa"],
+  type: ["tipo", "tipo titulo", "tipo título", "pagar/receber", "tipo de titulo", "tipo de título"],
+  companyName: [
+    "nome nossa empresa",
+    "nome da empresa",
+    "empresa",
+    "nossa empresa",
+    "coligada",
+    "empresa coligada",
+    "nome coligada"
+  ],
   personDoc: ["cnpj/cpf", "cnpjcpf", "cnpj", "cpf"],
   personName: ["nome", "cliente", "fornecedor"],
   history: ["historico", "hist", "descricao", "descrição"],
@@ -79,6 +90,30 @@ function cleanText(value: unknown): string {
   return String(value ?? "").trim().replace(SPACE_REGEX, " ");
 }
 
+function hasValue(value: unknown): boolean {
+  if (value instanceof Date) {
+    return !Number.isNaN(value.getTime());
+  }
+  if (typeof value === "number") {
+    return Number.isFinite(value);
+  }
+  return String(value ?? "").trim() !== "";
+}
+
+function normalizeTitleType(value: unknown): TitleType | null {
+  const text = cleanText(value).toUpperCase();
+  if (!text) {
+    return null;
+  }
+  if (text === "PAGAR") {
+    return TitleType.PAGAR;
+  }
+  if (text === "RECEBER") {
+    return TitleType.RECEBER;
+  }
+  return null;
+}
+
 function toEntryForRules(record: {
   id: string;
   titleId: string;
@@ -89,7 +124,7 @@ function toEntryForRules(record: {
   interest: number;
   fine: number;
   discount: number;
-  bankAccountId: string | null;
+  bankAccountId: string;
   bankAccountLabelSnapshot: string | null;
   note: string | null;
   createdAt: Date;
@@ -120,10 +155,30 @@ export class PrismaImportService implements ImportService {
     this.prisma = prismaClient;
   }
 
+  private async ensureDefaultBankAccount(tx: Pick<PrismaClient, "bankAccount">) {
+    const existing = await tx.bankAccount.findFirst({ where: { name: "NAO INFORMADO" } });
+    if (existing) {
+      return existing;
+    }
+    return tx.bankAccount.create({
+      data: {
+        name: "NAO INFORMADO",
+        isActive: true
+      }
+    });
+  }
+
   async importFile(filePath: string): Promise<ImportReport> {
     if (!fs.existsSync(filePath)) {
       throw new Error(`Arquivo não encontrado: ${filePath}`);
     }
+
+    const batchId = randomUUID();
+    const fileName = path.basename(filePath);
+    await this.prisma.$executeRaw`
+      INSERT INTO import_batches (id, file_name, stats_created, stats_updated, stats_skipped)
+      VALUES (${batchId}, ${fileName}, 0, 0, 0)
+    `;
 
     const workbook = xlsx.readFile(filePath, { cellDates: true });
     const sheetName = workbook.SheetNames[0];
@@ -165,17 +220,20 @@ export class PrismaImportService implements ImportService {
       bankAccountByName.set(normalizeBankName(account.name), { id: account.id, name: account.name });
     }
 
-    await this.prisma.$transaction(async (tx) => {
-      for (let index = 1; index < rows.length; index += 1) {
-        const row = rows[index];
-        const rowNumber = index + 1;
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        const defaultBank = await this.ensureDefaultBankAccount(tx);
+        for (let index = 1; index < rows.length; index += 1) {
+          const row = rows[index];
+          const rowNumber = index + 1;
 
-        if (row.every((cell) => String(cell ?? "").trim() === "")) {
-          continue;
-        }
+          if (row.every((cell) => String(cell ?? "").trim() === "")) {
+            continue;
+          }
 
-        try {
+          try {
           const companyName = cleanText(getCell(row, columnMap.get("companyName")));
+          const typeRaw = getCell(row, columnMap.get("type"));
           const personDocRaw = getCell(row, columnMap.get("personDoc"));
           const personNameRaw = getCell(row, columnMap.get("personName"));
           const historyRaw = getCell(row, columnMap.get("history"));
@@ -185,6 +243,7 @@ export class PrismaImportService implements ImportService {
           const paymentDateRaw = getCell(row, columnMap.get("paymentDate"));
           const bankPaymentRaw = getCell(row, columnMap.get("paymentBank"));
 
+          const type = normalizeTitleType(typeRaw);
           const personDoc = normalizeDoc(personDocRaw);
           const personNameClean = cleanText(personNameRaw);
           const personNameNormalized = normalizeName(personNameRaw);
@@ -192,40 +251,97 @@ export class PrismaImportService implements ImportService {
           const dueDate = normalizeDate(dueDateRaw);
           const createdDate = normalizeDate(createdDateRaw);
           const amountOriginal = normalizeAmount(amountRaw);
+          const paymentDate = normalizeDate(paymentDateRaw);
 
-          if (!personDoc || !personNameClean || !historyClean || !dueDate || amountOriginal === null) {
+          const fields: string[] = [];
+          if (!type) {
+            fields.push("type");
+          }
+          if (!personNameClean) {
+            fields.push("personName");
+          }
+          if (!dueDate) {
+            fields.push("dueDate");
+          }
+          if (amountOriginal === null) {
+            fields.push("amountOriginal");
+          }
+          if (hasValue(createdDateRaw) && !createdDate) {
+            fields.push("createdDate");
+          }
+          if (hasValue(paymentDateRaw) && !paymentDate) {
+            fields.push("paymentDate");
+          }
+
+          if (fields.length > 0) {
             report.errors.push({
               row: rowNumber,
-              message: "Campos obrigatorios ausentes"
+              message: "Campos obrigatorios ausentes ou invalidos",
+              fields,
+              raw: {
+                type: typeRaw,
+                personName: personNameRaw,
+                dueDate: dueDateRaw,
+                amountOriginal: amountRaw,
+                createdDate: createdDateRaw,
+                paymentDate: paymentDateRaw
+              }
             });
             continue;
           }
+
+          const safeDueDate = dueDate as string;
+          const safeAmountOriginal = amountOriginal as number;
 
           const dedupeKey = buildDedupeKey({
             doc: personDoc,
             name: personNameNormalized,
             history: historyClean,
-            dueDate,
-            amount: amountOriginal
+            dueDate: safeDueDate,
+            amount: safeAmountOriginal
           });
 
           const existing = await tx.title.findUnique({ where: { dedupeKey } });
           if (!existing) {
+            const vendor = await tx.vendor.upsert({
+              where: {
+                doc_name: {
+                  doc: personDoc,
+                  name: personNameClean
+                }
+              },
+              update: {
+                name: personNameClean,
+                doc: personDoc
+              },
+              create: {
+                name: personNameClean,
+                doc: personDoc
+              }
+            });
+
             const createdTitle = await tx.title.create({
               data: {
-                type: TitleType.PAGAR,
+                type: type ?? TitleType.PAGAR,
                 companyName: companyName || null,
                 personName: personNameClean,
                 personDoc,
                 history: historyClean,
                 createdDate: createdDate ? new Date(createdDate) : null,
-                dueDate: new Date(dueDate),
-                amountOriginal,
+                dueDate: new Date(safeDueDate),
+                amountOriginal: safeAmountOriginal,
                 status: TitleStatus.ABERTO,
                 origin: "IMPORT",
-                dedupeKey
+                dedupeKey,
+                vendorId: vendor.id
               }
             });
+
+            await tx.$executeRaw`
+              UPDATE titles
+              SET import_batch_id = ${batchId}
+              WHERE id = ${createdTitle.id}
+            `;
 
             await tx.auditLog.create({
               data: {
@@ -236,7 +352,6 @@ export class PrismaImportService implements ImportService {
               }
             });
 
-            const paymentDate = normalizeDate(paymentDateRaw);
             if (paymentDate) {
               const bankName = cleanText(bankPaymentRaw);
               const normalizedBank = normalizeBankName(bankName);
@@ -246,11 +361,11 @@ export class PrismaImportService implements ImportService {
                 data: {
                   titleId: createdTitle.id,
                   dateEffective: new Date(paymentDate),
-                  amount: amountOriginal,
+                  amount: safeAmountOriginal,
                   paymentMethod: PaymentMethod.TRANSFERENCIA_DEPOSITO,
                   status: EntryStatus.ATIVO,
-                  bankAccountId: matchedBank?.id ?? null,
-                  bankAccountLabelSnapshot: bankName || matchedBank?.name || null
+                  bankAccountId: matchedBank?.id ?? defaultBank.id,
+                  bankAccountLabelSnapshot: bankName || matchedBank?.name || defaultBank.name
                 }
               });
 
@@ -282,14 +397,36 @@ export class PrismaImportService implements ImportService {
             continue;
           }
 
+          const vendor = await tx.vendor.upsert({
+            where: {
+              doc_name: {
+                doc: personDoc,
+                name: personNameClean
+              }
+            },
+            update: {
+              name: personNameClean,
+              doc: personDoc
+            },
+            create: {
+              name: personNameClean,
+              doc: personDoc
+            }
+          });
+
           const activeEntries = await tx.entry.count({
             where: { titleId: existing.id, status: EntryStatus.ATIVO }
+          });
+          const entriesCount = await tx.entry.count({
+            where: { titleId: existing.id }
           });
 
           const updateData: Record<string, unknown> = {};
           const blockedFields: string[] = [];
 
           const allowAll = activeEntries === 0;
+          // Only tag reimports for IMPORT titles without entries to avoid touching manual titles.
+          const shouldTagBatch = allowAll && entriesCount === 0 && existing.origin === "IMPORT";
 
           if (companyName) {
             updateData.companyName = companyName;
@@ -303,8 +440,12 @@ export class PrismaImportService implements ImportService {
           if (historyClean) {
             updateData.history = historyClean;
           }
+          updateData.vendorId = vendor.id;
 
           if (allowAll) {
+            if (type) {
+              updateData.type = type;
+            }
             if (dueDate) {
               updateData.dueDate = new Date(dueDate);
             }
@@ -315,6 +456,9 @@ export class PrismaImportService implements ImportService {
               updateData.createdDate = new Date(createdDate);
             }
           } else {
+            if (type) {
+              blockedFields.push("type");
+            }
             if (dueDate) {
               blockedFields.push("due_date");
             }
@@ -341,6 +485,14 @@ export class PrismaImportService implements ImportService {
             data: updateData
           });
 
+          if (shouldTagBatch) {
+            await tx.$executeRaw`
+              UPDATE titles
+              SET import_batch_id = ${batchId}
+              WHERE id = ${updated.id}
+            `;
+          }
+
           await tx.auditLog.create({
             data: {
               entityType: "TITLE",
@@ -352,14 +504,26 @@ export class PrismaImportService implements ImportService {
           });
 
           report.updated += 1;
-        } catch (error) {
-          report.errors.push({
-            row: rowNumber,
-            message: error instanceof Error ? error.message : "Erro desconhecido"
-          });
+          } catch (error) {
+            report.errors.push({
+              row: rowNumber,
+              message: error instanceof Error ? error.message : "Erro desconhecido",
+              fields: [],
+              raw: error instanceof Error ? { error: error.message } : undefined
+            });
+          }
         }
-      }
-    });
+      });
+    } finally {
+      await this.prisma.$executeRaw`
+        UPDATE import_batches
+        SET
+          stats_created = ${report.created},
+          stats_updated = ${report.updated},
+          stats_skipped = ${report.skipped}
+        WHERE id = ${batchId}
+      `;
+    }
 
     return report;
   }

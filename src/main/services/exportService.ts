@@ -37,7 +37,7 @@ function toEntryForRules(record: {
     interest: record.interest,
     fine: record.fine,
     discount: record.discount,
-    bankAccountId: record.bankAccountId,
+    bankAccountId: record.bankAccountId ?? "",
     bankAccountLabelSnapshot: record.bankAccountLabelSnapshot,
     note: record.note,
     createdAt: record.createdAt.toISOString(),
@@ -57,6 +57,9 @@ function buildWhere(filters: ExportFilters) {
   }
   if (filters.status) {
     where.status = filters.status;
+  }
+  if (filters.companyName) {
+    where.companyName = filters.companyName.trim();
   }
 
   const dueDateFilters: Record<string, Date> = {};
@@ -100,6 +103,7 @@ export class PrismaExportService implements ExportService {
       return {
         id: title.id,
         type: title.type,
+        companyName: title.companyName ?? "",
         personName: title.personName,
         personDoc: title.personDoc,
         history: title.history,
@@ -110,7 +114,8 @@ export class PrismaExportService implements ExportService {
         isOverdue,
         totalLancado,
         saldo,
-        paidOffDate: title.paidOffDate ? dateOnly(title.paidOffDate) : ""
+        paidOffDate: title.paidOffDate ? dateOnly(title.paidOffDate) : "",
+        origin: title.origin
       };
     });
 
@@ -121,7 +126,7 @@ export class PrismaExportService implements ExportService {
     if (filters.searchText) {
       const search = normalizeSearch(filters.searchText);
       computed = computed.filter((item) => {
-        const haystack = `${item.personName} ${item.personDoc} ${item.history}`.toLowerCase();
+        const haystack = `${item.personName} ${item.personDoc} ${item.history} ${item.companyName}`.toLowerCase();
         return haystack.includes(search);
       });
     }
@@ -133,40 +138,93 @@ export class PrismaExportService implements ExportService {
       return a.personName.localeCompare(b.personName);
     });
 
-    const rows = computed.map((item) => ({
+    const titleRows = computed.map((item) => ({
+      Id: item.id,
       Tipo: item.type,
+      Coligada: item.companyName,
       Nome: item.personName,
       "CNPJ/CPF": item.personDoc,
       Historico: item.history,
       "Data Criacao": item.createdDate,
       "Data Vencimento": item.dueDate,
       "Valor Original": item.amountOriginal,
-      Status: item.status,
-      Atrasado: item.isOverdue ? "Sim" : "Nao",
       "Total Lancado": item.totalLancado,
       Saldo: item.saldo,
-      "Data Quitação": item.paidOffDate
+      Status: item.status,
+      "Data Quitação": item.paidOffDate,
+      Atrasado: item.isOverdue ? "Sim" : "Nao",
+      Origem: item.origin
     }));
 
-    const sheet = xlsx.utils.json_to_sheet(rows, {
+    const titleSheet = xlsx.utils.json_to_sheet(titleRows, {
       header: [
+        "Id",
         "Tipo",
+        "Coligada",
         "Nome",
         "CNPJ/CPF",
         "Historico",
         "Data Criacao",
         "Data Vencimento",
         "Valor Original",
-        "Status",
-        "Atrasado",
         "Total Lancado",
         "Saldo",
-        "Data Quitação"
+        "Status",
+        "Data Quitação",
+        "Atrasado",
+        "Origem"
+      ]
+    });
+
+    const includedIds = new Set(computed.map((item) => item.id));
+    const entryRows: Array<Record<string, unknown>> = [];
+    for (const title of titles) {
+      if (!includedIds.has(title.id)) {
+        continue;
+      }
+      for (const entry of title.entries) {
+        const effectiveAmount = entry.amount + entry.interest + entry.fine - entry.discount;
+        entryRows.push({
+          TituloId: title.id,
+          TipoTitulo: title.type,
+          Nome: title.personName,
+          "Data Lancamento": dateOnly(entry.dateEffective),
+          Valor: entry.amount,
+          Juros: entry.interest,
+          Multa: entry.fine,
+          Desconto: entry.discount,
+          "Valor Efetivo": effectiveAmount,
+          Metodo: entry.paymentMethod,
+          Conta: entry.bankAccountLabelSnapshot ?? "NAO INFORMADO",
+          Observacao: entry.note ?? "",
+          Status: entry.status,
+          "Criado Em": entry.createdAt.toISOString()
+        });
+      }
+    }
+
+    const entrySheet = xlsx.utils.json_to_sheet(entryRows, {
+      header: [
+        "TituloId",
+        "TipoTitulo",
+        "Nome",
+        "Data Lancamento",
+        "Valor",
+        "Juros",
+        "Multa",
+        "Desconto",
+        "Valor Efetivo",
+        "Metodo",
+        "Conta",
+        "Observacao",
+        "Status",
+        "Criado Em"
       ]
     });
 
     const workbook = xlsx.utils.book_new();
-    xlsx.utils.book_append_sheet(workbook, sheet, "Titulos");
+    xlsx.utils.book_append_sheet(workbook, titleSheet, "Titulos");
+    xlsx.utils.book_append_sheet(workbook, entrySheet, "Lancamentos");
 
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
     xlsx.writeFile(workbook, filePath);

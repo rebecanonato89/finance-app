@@ -15,9 +15,11 @@ import { PrismaAuditService } from "./services/auditService";
 import { PrismaBankAccountService } from "./services/bankAccountService";
 import { PrismaEntryService } from "./services/entryService";
 import { PrismaExportService } from "./services/exportService";
+import { PrismaImportBatchService } from "./services/importBatchService";
 import { PrismaImportService } from "./services/importService";
 import { SettingsService } from "./services/settingsService";
 import { PrismaTitleService } from "./services/titleService";
+import { PrismaVendorService } from "./services/vendorService";
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -107,7 +109,9 @@ app.whenReady().then(async () => {
   const bankAccountService = new PrismaBankAccountService(prisma);
   const auditService = new PrismaAuditService(prisma);
   const importService = new PrismaImportService(prisma);
+  const importBatchService = new PrismaImportBatchService(prisma);
   const exportService = new PrismaExportService(prisma);
+  const vendorService = new PrismaVendorService(prisma);
   const settingsService = new SettingsService();
 
   const registerIpcHandlers =
@@ -122,8 +126,10 @@ app.whenReady().then(async () => {
     bankAccountService,
     auditService,
     importService,
+    importBatchService,
     exportService,
-    settingsService
+    settingsService,
+    vendorService
   });
 
   createMainWindow();

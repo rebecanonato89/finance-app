@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Button,
   Card,
@@ -22,17 +22,32 @@ export function ExportPage() {
   const { showToast } = useToast();
   const [type, setType] = useState<TitleType | "">("");
   const [status, setStatus] = useState<TitleStatus | "">("");
+  const [companyFilter, setCompanyFilter] = useState("ALL");
   const [overdueOnly, setOverdueOnly] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [dueFrom, setDueFrom] = useState("");
   const [dueTo, setDueTo] = useState("");
   const [exportPath, setExportPath] = useState<string | null>(null);
+  const [companies, setCompanies] = useState<string[]>([]);
+
+  useEffect(() => {
+    const loadCompanies = async () => {
+      try {
+        const result = await financeApi.listCompanies();
+        setCompanies(result);
+      } catch (error) {
+        showToast(String(error), "error");
+      }
+    };
+    void loadCompanies();
+  }, [showToast]);
 
   const handleExport = async () => {
     try {
       const filters: ExportFilters = {
         type: type || null,
         status: status || null,
+        companyName: companyFilter === "ALL" ? null : companyFilter,
         overdueOnly,
         searchText,
         dueDateFrom: dueFrom || null,
@@ -70,6 +85,22 @@ export function ExportPage() {
                 <MenuItem value="">Todos</MenuItem>
                 <MenuItem value={TitleType.PAGAR}>Pagar</MenuItem>
                 <MenuItem value={TitleType.RECEBER}>Receber</MenuItem>
+              </Select>
+            </FormControl>
+
+            <FormControl fullWidth size="small">
+              <InputLabel>Coligada</InputLabel>
+              <Select
+                label="Coligada"
+                value={companyFilter}
+                onChange={(event) => setCompanyFilter(event.target.value)}
+              >
+                <MenuItem value="ALL">Todas</MenuItem>
+                {companies.map((company) => (
+                  <MenuItem key={company} value={company}>
+                    {company}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
 

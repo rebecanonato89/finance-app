@@ -19,6 +19,11 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type Title = $Result.DefaultSelection<Prisma.$TitlePayload>
 /**
+ * Model ImportBatch
+ * 
+ */
+export type ImportBatch = $Result.DefaultSelection<Prisma.$ImportBatchPayload>
+/**
  * Model Entry
  * 
  */
@@ -28,6 +33,11 @@ export type Entry = $Result.DefaultSelection<Prisma.$EntryPayload>
  * 
  */
 export type BankAccount = $Result.DefaultSelection<Prisma.$BankAccountPayload>
+/**
+ * Model Vendor
+ * 
+ */
+export type Vendor = $Result.DefaultSelection<Prisma.$VendorPayload>
 /**
  * Model AuditLog
  * 
@@ -249,6 +259,16 @@ export class PrismaClient<
   get title(): Prisma.TitleDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.importBatch`: Exposes CRUD operations for the **ImportBatch** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ImportBatches
+    * const importBatches = await prisma.importBatch.findMany()
+    * ```
+    */
+  get importBatch(): Prisma.ImportBatchDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.entry`: Exposes CRUD operations for the **Entry** model.
     * Example usage:
     * ```ts
@@ -267,6 +287,16 @@ export class PrismaClient<
     * ```
     */
   get bankAccount(): Prisma.BankAccountDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.vendor`: Exposes CRUD operations for the **Vendor** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Vendors
+    * const vendors = await prisma.vendor.findMany()
+    * ```
+    */
+  get vendor(): Prisma.VendorDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.auditLog`: Exposes CRUD operations for the **AuditLog** model.
@@ -719,8 +749,10 @@ export namespace Prisma {
 
   export const ModelName: {
     Title: 'Title',
+    ImportBatch: 'ImportBatch',
     Entry: 'Entry',
     BankAccount: 'BankAccount',
+    Vendor: 'Vendor',
     AuditLog: 'AuditLog'
   };
 
@@ -740,7 +772,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "title" | "entry" | "bankAccount" | "auditLog"
+      modelProps: "title" | "importBatch" | "entry" | "bankAccount" | "vendor" | "auditLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -815,6 +847,80 @@ export namespace Prisma {
           count: {
             args: Prisma.TitleCountArgs<ExtArgs>
             result: $Utils.Optional<TitleCountAggregateOutputType> | number
+          }
+        }
+      }
+      ImportBatch: {
+        payload: Prisma.$ImportBatchPayload<ExtArgs>
+        fields: Prisma.ImportBatchFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ImportBatchFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImportBatchPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ImportBatchFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImportBatchPayload>
+          }
+          findFirst: {
+            args: Prisma.ImportBatchFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImportBatchPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ImportBatchFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImportBatchPayload>
+          }
+          findMany: {
+            args: Prisma.ImportBatchFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImportBatchPayload>[]
+          }
+          create: {
+            args: Prisma.ImportBatchCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImportBatchPayload>
+          }
+          createMany: {
+            args: Prisma.ImportBatchCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ImportBatchCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImportBatchPayload>[]
+          }
+          delete: {
+            args: Prisma.ImportBatchDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImportBatchPayload>
+          }
+          update: {
+            args: Prisma.ImportBatchUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImportBatchPayload>
+          }
+          deleteMany: {
+            args: Prisma.ImportBatchDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ImportBatchUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ImportBatchUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImportBatchPayload>[]
+          }
+          upsert: {
+            args: Prisma.ImportBatchUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImportBatchPayload>
+          }
+          aggregate: {
+            args: Prisma.ImportBatchAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateImportBatch>
+          }
+          groupBy: {
+            args: Prisma.ImportBatchGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ImportBatchGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ImportBatchCountArgs<ExtArgs>
+            result: $Utils.Optional<ImportBatchCountAggregateOutputType> | number
           }
         }
       }
@@ -963,6 +1069,80 @@ export namespace Prisma {
           count: {
             args: Prisma.BankAccountCountArgs<ExtArgs>
             result: $Utils.Optional<BankAccountCountAggregateOutputType> | number
+          }
+        }
+      }
+      Vendor: {
+        payload: Prisma.$VendorPayload<ExtArgs>
+        fields: Prisma.VendorFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.VendorFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VendorPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.VendorFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VendorPayload>
+          }
+          findFirst: {
+            args: Prisma.VendorFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VendorPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.VendorFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VendorPayload>
+          }
+          findMany: {
+            args: Prisma.VendorFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VendorPayload>[]
+          }
+          create: {
+            args: Prisma.VendorCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VendorPayload>
+          }
+          createMany: {
+            args: Prisma.VendorCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.VendorCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VendorPayload>[]
+          }
+          delete: {
+            args: Prisma.VendorDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VendorPayload>
+          }
+          update: {
+            args: Prisma.VendorUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VendorPayload>
+          }
+          deleteMany: {
+            args: Prisma.VendorDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.VendorUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.VendorUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VendorPayload>[]
+          }
+          upsert: {
+            args: Prisma.VendorUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VendorPayload>
+          }
+          aggregate: {
+            args: Prisma.VendorAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateVendor>
+          }
+          groupBy: {
+            args: Prisma.VendorGroupByArgs<ExtArgs>
+            result: $Utils.Optional<VendorGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.VendorCountArgs<ExtArgs>
+            result: $Utils.Optional<VendorCountAggregateOutputType> | number
           }
         }
       }
@@ -1137,8 +1317,10 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     title?: TitleOmit
+    importBatch?: ImportBatchOmit
     entry?: EntryOmit
     bankAccount?: BankAccountOmit
+    vendor?: VendorOmit
     auditLog?: AuditLogOmit
   }
 
@@ -1247,15 +1429,48 @@ export namespace Prisma {
 
 
   /**
+   * Count Type ImportBatchCountOutputType
+   */
+
+  export type ImportBatchCountOutputType = {
+    titles: number
+  }
+
+  export type ImportBatchCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    titles?: boolean | ImportBatchCountOutputTypeCountTitlesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * ImportBatchCountOutputType without action
+   */
+  export type ImportBatchCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImportBatchCountOutputType
+     */
+    select?: ImportBatchCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * ImportBatchCountOutputType without action
+   */
+  export type ImportBatchCountOutputTypeCountTitlesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TitleWhereInput
+  }
+
+
+  /**
    * Count Type BankAccountCountOutputType
    */
 
   export type BankAccountCountOutputType = {
     entries: number
+    vendors: number
   }
 
   export type BankAccountCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     entries?: boolean | BankAccountCountOutputTypeCountEntriesArgs
+    vendors?: boolean | BankAccountCountOutputTypeCountVendorsArgs
   }
 
   // Custom InputTypes
@@ -1274,6 +1489,44 @@ export namespace Prisma {
    */
   export type BankAccountCountOutputTypeCountEntriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: EntryWhereInput
+  }
+
+  /**
+   * BankAccountCountOutputType without action
+   */
+  export type BankAccountCountOutputTypeCountVendorsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VendorWhereInput
+  }
+
+
+  /**
+   * Count Type VendorCountOutputType
+   */
+
+  export type VendorCountOutputType = {
+    titles: number
+  }
+
+  export type VendorCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    titles?: boolean | VendorCountOutputTypeCountTitlesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * VendorCountOutputType without action
+   */
+  export type VendorCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VendorCountOutputType
+     */
+    select?: VendorCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * VendorCountOutputType without action
+   */
+  export type VendorCountOutputTypeCountTitlesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TitleWhereInput
   }
 
 
@@ -1315,6 +1568,8 @@ export namespace Prisma {
     paidOffDate: Date | null
     origin: $Enums.TitleOrigin | null
     dedupeKey: string | null
+    vendorId: string | null
+    importBatchId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -1333,6 +1588,8 @@ export namespace Prisma {
     paidOffDate: Date | null
     origin: $Enums.TitleOrigin | null
     dedupeKey: string | null
+    vendorId: string | null
+    importBatchId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -1351,6 +1608,8 @@ export namespace Prisma {
     paidOffDate: number
     origin: number
     dedupeKey: number
+    vendorId: number
+    importBatchId: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -1379,6 +1638,8 @@ export namespace Prisma {
     paidOffDate?: true
     origin?: true
     dedupeKey?: true
+    vendorId?: true
+    importBatchId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -1397,6 +1658,8 @@ export namespace Prisma {
     paidOffDate?: true
     origin?: true
     dedupeKey?: true
+    vendorId?: true
+    importBatchId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -1415,6 +1678,8 @@ export namespace Prisma {
     paidOffDate?: true
     origin?: true
     dedupeKey?: true
+    vendorId?: true
+    importBatchId?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -1520,6 +1785,8 @@ export namespace Prisma {
     paidOffDate: Date | null
     origin: $Enums.TitleOrigin
     dedupeKey: string
+    vendorId: string | null
+    importBatchId: string | null
     createdAt: Date
     updatedAt: Date
     _count: TitleCountAggregateOutputType | null
@@ -1557,9 +1824,13 @@ export namespace Prisma {
     paidOffDate?: boolean
     origin?: boolean
     dedupeKey?: boolean
+    vendorId?: boolean
+    importBatchId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     entries?: boolean | Title$entriesArgs<ExtArgs>
+    vendor?: boolean | Title$vendorArgs<ExtArgs>
+    importBatch?: boolean | Title$importBatchArgs<ExtArgs>
     _count?: boolean | TitleCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["title"]>
 
@@ -1577,8 +1848,12 @@ export namespace Prisma {
     paidOffDate?: boolean
     origin?: boolean
     dedupeKey?: boolean
+    vendorId?: boolean
+    importBatchId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    vendor?: boolean | Title$vendorArgs<ExtArgs>
+    importBatch?: boolean | Title$importBatchArgs<ExtArgs>
   }, ExtArgs["result"]["title"]>
 
   export type TitleSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -1595,8 +1870,12 @@ export namespace Prisma {
     paidOffDate?: boolean
     origin?: boolean
     dedupeKey?: boolean
+    vendorId?: boolean
+    importBatchId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    vendor?: boolean | Title$vendorArgs<ExtArgs>
+    importBatch?: boolean | Title$importBatchArgs<ExtArgs>
   }, ExtArgs["result"]["title"]>
 
   export type TitleSelectScalar = {
@@ -1613,22 +1892,34 @@ export namespace Prisma {
     paidOffDate?: boolean
     origin?: boolean
     dedupeKey?: boolean
+    vendorId?: boolean
+    importBatchId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type TitleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "companyName" | "personName" | "personDoc" | "history" | "createdDate" | "dueDate" | "amountOriginal" | "status" | "paidOffDate" | "origin" | "dedupeKey" | "createdAt" | "updatedAt", ExtArgs["result"]["title"]>
+  export type TitleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "companyName" | "personName" | "personDoc" | "history" | "createdDate" | "dueDate" | "amountOriginal" | "status" | "paidOffDate" | "origin" | "dedupeKey" | "vendorId" | "importBatchId" | "createdAt" | "updatedAt", ExtArgs["result"]["title"]>
   export type TitleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     entries?: boolean | Title$entriesArgs<ExtArgs>
+    vendor?: boolean | Title$vendorArgs<ExtArgs>
+    importBatch?: boolean | Title$importBatchArgs<ExtArgs>
     _count?: boolean | TitleCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type TitleIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type TitleIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type TitleIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    vendor?: boolean | Title$vendorArgs<ExtArgs>
+    importBatch?: boolean | Title$importBatchArgs<ExtArgs>
+  }
+  export type TitleIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    vendor?: boolean | Title$vendorArgs<ExtArgs>
+    importBatch?: boolean | Title$importBatchArgs<ExtArgs>
+  }
 
   export type $TitlePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Title"
     objects: {
       entries: Prisma.$EntryPayload<ExtArgs>[]
+      vendor: Prisma.$VendorPayload<ExtArgs> | null
+      importBatch: Prisma.$ImportBatchPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -1644,6 +1935,8 @@ export namespace Prisma {
       paidOffDate: Date | null
       origin: $Enums.TitleOrigin
       dedupeKey: string
+      vendorId: string | null
+      importBatchId: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["title"]>
@@ -2041,6 +2334,8 @@ export namespace Prisma {
   export interface Prisma__TitleClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     entries<T extends Title$entriesArgs<ExtArgs> = {}>(args?: Subset<T, Title$entriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    vendor<T extends Title$vendorArgs<ExtArgs> = {}>(args?: Subset<T, Title$vendorArgs<ExtArgs>>): Prisma__VendorClient<$Result.GetResult<Prisma.$VendorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    importBatch<T extends Title$importBatchArgs<ExtArgs> = {}>(args?: Subset<T, Title$importBatchArgs<ExtArgs>>): Prisma__ImportBatchClient<$Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2083,6 +2378,8 @@ export namespace Prisma {
     readonly paidOffDate: FieldRef<"Title", 'DateTime'>
     readonly origin: FieldRef<"Title", 'TitleOrigin'>
     readonly dedupeKey: FieldRef<"Title", 'String'>
+    readonly vendorId: FieldRef<"Title", 'String'>
+    readonly importBatchId: FieldRef<"Title", 'String'>
     readonly createdAt: FieldRef<"Title", 'DateTime'>
     readonly updatedAt: FieldRef<"Title", 'DateTime'>
   }
@@ -2332,6 +2629,10 @@ export namespace Prisma {
      * The data used to create many Titles.
      */
     data: TitleCreateManyInput | TitleCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TitleIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -2402,6 +2703,10 @@ export namespace Prisma {
      * Limit how many Titles to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TitleIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -2495,6 +2800,44 @@ export namespace Prisma {
   }
 
   /**
+   * Title.vendor
+   */
+  export type Title$vendorArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vendor
+     */
+    select?: VendorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vendor
+     */
+    omit?: VendorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VendorInclude<ExtArgs> | null
+    where?: VendorWhereInput
+  }
+
+  /**
+   * Title.importBatch
+   */
+  export type Title$importBatchArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImportBatch
+     */
+    select?: ImportBatchSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImportBatch
+     */
+    omit?: ImportBatchOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ImportBatchInclude<ExtArgs> | null
+    where?: ImportBatchWhereInput
+  }
+
+  /**
    * Title without action
    */
   export type TitleDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2510,6 +2853,1142 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: TitleInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ImportBatch
+   */
+
+  export type AggregateImportBatch = {
+    _count: ImportBatchCountAggregateOutputType | null
+    _avg: ImportBatchAvgAggregateOutputType | null
+    _sum: ImportBatchSumAggregateOutputType | null
+    _min: ImportBatchMinAggregateOutputType | null
+    _max: ImportBatchMaxAggregateOutputType | null
+  }
+
+  export type ImportBatchAvgAggregateOutputType = {
+    statsCreated: number | null
+    statsUpdated: number | null
+    statsSkipped: number | null
+  }
+
+  export type ImportBatchSumAggregateOutputType = {
+    statsCreated: number | null
+    statsUpdated: number | null
+    statsSkipped: number | null
+  }
+
+  export type ImportBatchMinAggregateOutputType = {
+    id: string | null
+    createdAt: Date | null
+    fileName: string | null
+    note: string | null
+    statsCreated: number | null
+    statsUpdated: number | null
+    statsSkipped: number | null
+  }
+
+  export type ImportBatchMaxAggregateOutputType = {
+    id: string | null
+    createdAt: Date | null
+    fileName: string | null
+    note: string | null
+    statsCreated: number | null
+    statsUpdated: number | null
+    statsSkipped: number | null
+  }
+
+  export type ImportBatchCountAggregateOutputType = {
+    id: number
+    createdAt: number
+    fileName: number
+    note: number
+    statsCreated: number
+    statsUpdated: number
+    statsSkipped: number
+    _all: number
+  }
+
+
+  export type ImportBatchAvgAggregateInputType = {
+    statsCreated?: true
+    statsUpdated?: true
+    statsSkipped?: true
+  }
+
+  export type ImportBatchSumAggregateInputType = {
+    statsCreated?: true
+    statsUpdated?: true
+    statsSkipped?: true
+  }
+
+  export type ImportBatchMinAggregateInputType = {
+    id?: true
+    createdAt?: true
+    fileName?: true
+    note?: true
+    statsCreated?: true
+    statsUpdated?: true
+    statsSkipped?: true
+  }
+
+  export type ImportBatchMaxAggregateInputType = {
+    id?: true
+    createdAt?: true
+    fileName?: true
+    note?: true
+    statsCreated?: true
+    statsUpdated?: true
+    statsSkipped?: true
+  }
+
+  export type ImportBatchCountAggregateInputType = {
+    id?: true
+    createdAt?: true
+    fileName?: true
+    note?: true
+    statsCreated?: true
+    statsUpdated?: true
+    statsSkipped?: true
+    _all?: true
+  }
+
+  export type ImportBatchAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ImportBatch to aggregate.
+     */
+    where?: ImportBatchWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ImportBatches to fetch.
+     */
+    orderBy?: ImportBatchOrderByWithRelationInput | ImportBatchOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ImportBatchWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ImportBatches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ImportBatches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ImportBatches
+    **/
+    _count?: true | ImportBatchCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ImportBatchAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ImportBatchSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ImportBatchMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ImportBatchMaxAggregateInputType
+  }
+
+  export type GetImportBatchAggregateType<T extends ImportBatchAggregateArgs> = {
+        [P in keyof T & keyof AggregateImportBatch]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateImportBatch[P]>
+      : GetScalarType<T[P], AggregateImportBatch[P]>
+  }
+
+
+
+
+  export type ImportBatchGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ImportBatchWhereInput
+    orderBy?: ImportBatchOrderByWithAggregationInput | ImportBatchOrderByWithAggregationInput[]
+    by: ImportBatchScalarFieldEnum[] | ImportBatchScalarFieldEnum
+    having?: ImportBatchScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ImportBatchCountAggregateInputType | true
+    _avg?: ImportBatchAvgAggregateInputType
+    _sum?: ImportBatchSumAggregateInputType
+    _min?: ImportBatchMinAggregateInputType
+    _max?: ImportBatchMaxAggregateInputType
+  }
+
+  export type ImportBatchGroupByOutputType = {
+    id: string
+    createdAt: Date
+    fileName: string
+    note: string | null
+    statsCreated: number
+    statsUpdated: number
+    statsSkipped: number
+    _count: ImportBatchCountAggregateOutputType | null
+    _avg: ImportBatchAvgAggregateOutputType | null
+    _sum: ImportBatchSumAggregateOutputType | null
+    _min: ImportBatchMinAggregateOutputType | null
+    _max: ImportBatchMaxAggregateOutputType | null
+  }
+
+  type GetImportBatchGroupByPayload<T extends ImportBatchGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ImportBatchGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ImportBatchGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ImportBatchGroupByOutputType[P]>
+            : GetScalarType<T[P], ImportBatchGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ImportBatchSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    createdAt?: boolean
+    fileName?: boolean
+    note?: boolean
+    statsCreated?: boolean
+    statsUpdated?: boolean
+    statsSkipped?: boolean
+    titles?: boolean | ImportBatch$titlesArgs<ExtArgs>
+    _count?: boolean | ImportBatchCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["importBatch"]>
+
+  export type ImportBatchSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    createdAt?: boolean
+    fileName?: boolean
+    note?: boolean
+    statsCreated?: boolean
+    statsUpdated?: boolean
+    statsSkipped?: boolean
+  }, ExtArgs["result"]["importBatch"]>
+
+  export type ImportBatchSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    createdAt?: boolean
+    fileName?: boolean
+    note?: boolean
+    statsCreated?: boolean
+    statsUpdated?: boolean
+    statsSkipped?: boolean
+  }, ExtArgs["result"]["importBatch"]>
+
+  export type ImportBatchSelectScalar = {
+    id?: boolean
+    createdAt?: boolean
+    fileName?: boolean
+    note?: boolean
+    statsCreated?: boolean
+    statsUpdated?: boolean
+    statsSkipped?: boolean
+  }
+
+  export type ImportBatchOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "createdAt" | "fileName" | "note" | "statsCreated" | "statsUpdated" | "statsSkipped", ExtArgs["result"]["importBatch"]>
+  export type ImportBatchInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    titles?: boolean | ImportBatch$titlesArgs<ExtArgs>
+    _count?: boolean | ImportBatchCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type ImportBatchIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type ImportBatchIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $ImportBatchPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ImportBatch"
+    objects: {
+      titles: Prisma.$TitlePayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      createdAt: Date
+      fileName: string
+      note: string | null
+      statsCreated: number
+      statsUpdated: number
+      statsSkipped: number
+    }, ExtArgs["result"]["importBatch"]>
+    composites: {}
+  }
+
+  type ImportBatchGetPayload<S extends boolean | null | undefined | ImportBatchDefaultArgs> = $Result.GetResult<Prisma.$ImportBatchPayload, S>
+
+  type ImportBatchCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ImportBatchFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ImportBatchCountAggregateInputType | true
+    }
+
+  export interface ImportBatchDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ImportBatch'], meta: { name: 'ImportBatch' } }
+    /**
+     * Find zero or one ImportBatch that matches the filter.
+     * @param {ImportBatchFindUniqueArgs} args - Arguments to find a ImportBatch
+     * @example
+     * // Get one ImportBatch
+     * const importBatch = await prisma.importBatch.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ImportBatchFindUniqueArgs>(args: SelectSubset<T, ImportBatchFindUniqueArgs<ExtArgs>>): Prisma__ImportBatchClient<$Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ImportBatch that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ImportBatchFindUniqueOrThrowArgs} args - Arguments to find a ImportBatch
+     * @example
+     * // Get one ImportBatch
+     * const importBatch = await prisma.importBatch.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ImportBatchFindUniqueOrThrowArgs>(args: SelectSubset<T, ImportBatchFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ImportBatchClient<$Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ImportBatch that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ImportBatchFindFirstArgs} args - Arguments to find a ImportBatch
+     * @example
+     * // Get one ImportBatch
+     * const importBatch = await prisma.importBatch.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ImportBatchFindFirstArgs>(args?: SelectSubset<T, ImportBatchFindFirstArgs<ExtArgs>>): Prisma__ImportBatchClient<$Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ImportBatch that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ImportBatchFindFirstOrThrowArgs} args - Arguments to find a ImportBatch
+     * @example
+     * // Get one ImportBatch
+     * const importBatch = await prisma.importBatch.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ImportBatchFindFirstOrThrowArgs>(args?: SelectSubset<T, ImportBatchFindFirstOrThrowArgs<ExtArgs>>): Prisma__ImportBatchClient<$Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ImportBatches that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ImportBatchFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ImportBatches
+     * const importBatches = await prisma.importBatch.findMany()
+     * 
+     * // Get first 10 ImportBatches
+     * const importBatches = await prisma.importBatch.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const importBatchWithIdOnly = await prisma.importBatch.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ImportBatchFindManyArgs>(args?: SelectSubset<T, ImportBatchFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ImportBatch.
+     * @param {ImportBatchCreateArgs} args - Arguments to create a ImportBatch.
+     * @example
+     * // Create one ImportBatch
+     * const ImportBatch = await prisma.importBatch.create({
+     *   data: {
+     *     // ... data to create a ImportBatch
+     *   }
+     * })
+     * 
+     */
+    create<T extends ImportBatchCreateArgs>(args: SelectSubset<T, ImportBatchCreateArgs<ExtArgs>>): Prisma__ImportBatchClient<$Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ImportBatches.
+     * @param {ImportBatchCreateManyArgs} args - Arguments to create many ImportBatches.
+     * @example
+     * // Create many ImportBatches
+     * const importBatch = await prisma.importBatch.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ImportBatchCreateManyArgs>(args?: SelectSubset<T, ImportBatchCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ImportBatches and returns the data saved in the database.
+     * @param {ImportBatchCreateManyAndReturnArgs} args - Arguments to create many ImportBatches.
+     * @example
+     * // Create many ImportBatches
+     * const importBatch = await prisma.importBatch.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ImportBatches and only return the `id`
+     * const importBatchWithIdOnly = await prisma.importBatch.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ImportBatchCreateManyAndReturnArgs>(args?: SelectSubset<T, ImportBatchCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ImportBatch.
+     * @param {ImportBatchDeleteArgs} args - Arguments to delete one ImportBatch.
+     * @example
+     * // Delete one ImportBatch
+     * const ImportBatch = await prisma.importBatch.delete({
+     *   where: {
+     *     // ... filter to delete one ImportBatch
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ImportBatchDeleteArgs>(args: SelectSubset<T, ImportBatchDeleteArgs<ExtArgs>>): Prisma__ImportBatchClient<$Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ImportBatch.
+     * @param {ImportBatchUpdateArgs} args - Arguments to update one ImportBatch.
+     * @example
+     * // Update one ImportBatch
+     * const importBatch = await prisma.importBatch.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ImportBatchUpdateArgs>(args: SelectSubset<T, ImportBatchUpdateArgs<ExtArgs>>): Prisma__ImportBatchClient<$Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ImportBatches.
+     * @param {ImportBatchDeleteManyArgs} args - Arguments to filter ImportBatches to delete.
+     * @example
+     * // Delete a few ImportBatches
+     * const { count } = await prisma.importBatch.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ImportBatchDeleteManyArgs>(args?: SelectSubset<T, ImportBatchDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ImportBatches.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ImportBatchUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ImportBatches
+     * const importBatch = await prisma.importBatch.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ImportBatchUpdateManyArgs>(args: SelectSubset<T, ImportBatchUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ImportBatches and returns the data updated in the database.
+     * @param {ImportBatchUpdateManyAndReturnArgs} args - Arguments to update many ImportBatches.
+     * @example
+     * // Update many ImportBatches
+     * const importBatch = await prisma.importBatch.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ImportBatches and only return the `id`
+     * const importBatchWithIdOnly = await prisma.importBatch.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ImportBatchUpdateManyAndReturnArgs>(args: SelectSubset<T, ImportBatchUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ImportBatch.
+     * @param {ImportBatchUpsertArgs} args - Arguments to update or create a ImportBatch.
+     * @example
+     * // Update or create a ImportBatch
+     * const importBatch = await prisma.importBatch.upsert({
+     *   create: {
+     *     // ... data to create a ImportBatch
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ImportBatch we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ImportBatchUpsertArgs>(args: SelectSubset<T, ImportBatchUpsertArgs<ExtArgs>>): Prisma__ImportBatchClient<$Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ImportBatches.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ImportBatchCountArgs} args - Arguments to filter ImportBatches to count.
+     * @example
+     * // Count the number of ImportBatches
+     * const count = await prisma.importBatch.count({
+     *   where: {
+     *     // ... the filter for the ImportBatches we want to count
+     *   }
+     * })
+    **/
+    count<T extends ImportBatchCountArgs>(
+      args?: Subset<T, ImportBatchCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ImportBatchCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ImportBatch.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ImportBatchAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ImportBatchAggregateArgs>(args: Subset<T, ImportBatchAggregateArgs>): Prisma.PrismaPromise<GetImportBatchAggregateType<T>>
+
+    /**
+     * Group by ImportBatch.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ImportBatchGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ImportBatchGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ImportBatchGroupByArgs['orderBy'] }
+        : { orderBy?: ImportBatchGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ImportBatchGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetImportBatchGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ImportBatch model
+   */
+  readonly fields: ImportBatchFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ImportBatch.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ImportBatchClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    titles<T extends ImportBatch$titlesArgs<ExtArgs> = {}>(args?: Subset<T, ImportBatch$titlesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TitlePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ImportBatch model
+   */
+  interface ImportBatchFieldRefs {
+    readonly id: FieldRef<"ImportBatch", 'String'>
+    readonly createdAt: FieldRef<"ImportBatch", 'DateTime'>
+    readonly fileName: FieldRef<"ImportBatch", 'String'>
+    readonly note: FieldRef<"ImportBatch", 'String'>
+    readonly statsCreated: FieldRef<"ImportBatch", 'Int'>
+    readonly statsUpdated: FieldRef<"ImportBatch", 'Int'>
+    readonly statsSkipped: FieldRef<"ImportBatch", 'Int'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ImportBatch findUnique
+   */
+  export type ImportBatchFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImportBatch
+     */
+    select?: ImportBatchSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImportBatch
+     */
+    omit?: ImportBatchOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ImportBatchInclude<ExtArgs> | null
+    /**
+     * Filter, which ImportBatch to fetch.
+     */
+    where: ImportBatchWhereUniqueInput
+  }
+
+  /**
+   * ImportBatch findUniqueOrThrow
+   */
+  export type ImportBatchFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImportBatch
+     */
+    select?: ImportBatchSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImportBatch
+     */
+    omit?: ImportBatchOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ImportBatchInclude<ExtArgs> | null
+    /**
+     * Filter, which ImportBatch to fetch.
+     */
+    where: ImportBatchWhereUniqueInput
+  }
+
+  /**
+   * ImportBatch findFirst
+   */
+  export type ImportBatchFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImportBatch
+     */
+    select?: ImportBatchSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImportBatch
+     */
+    omit?: ImportBatchOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ImportBatchInclude<ExtArgs> | null
+    /**
+     * Filter, which ImportBatch to fetch.
+     */
+    where?: ImportBatchWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ImportBatches to fetch.
+     */
+    orderBy?: ImportBatchOrderByWithRelationInput | ImportBatchOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ImportBatches.
+     */
+    cursor?: ImportBatchWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ImportBatches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ImportBatches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ImportBatches.
+     */
+    distinct?: ImportBatchScalarFieldEnum | ImportBatchScalarFieldEnum[]
+  }
+
+  /**
+   * ImportBatch findFirstOrThrow
+   */
+  export type ImportBatchFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImportBatch
+     */
+    select?: ImportBatchSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImportBatch
+     */
+    omit?: ImportBatchOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ImportBatchInclude<ExtArgs> | null
+    /**
+     * Filter, which ImportBatch to fetch.
+     */
+    where?: ImportBatchWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ImportBatches to fetch.
+     */
+    orderBy?: ImportBatchOrderByWithRelationInput | ImportBatchOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ImportBatches.
+     */
+    cursor?: ImportBatchWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ImportBatches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ImportBatches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ImportBatches.
+     */
+    distinct?: ImportBatchScalarFieldEnum | ImportBatchScalarFieldEnum[]
+  }
+
+  /**
+   * ImportBatch findMany
+   */
+  export type ImportBatchFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImportBatch
+     */
+    select?: ImportBatchSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImportBatch
+     */
+    omit?: ImportBatchOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ImportBatchInclude<ExtArgs> | null
+    /**
+     * Filter, which ImportBatches to fetch.
+     */
+    where?: ImportBatchWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ImportBatches to fetch.
+     */
+    orderBy?: ImportBatchOrderByWithRelationInput | ImportBatchOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ImportBatches.
+     */
+    cursor?: ImportBatchWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ImportBatches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ImportBatches.
+     */
+    skip?: number
+    distinct?: ImportBatchScalarFieldEnum | ImportBatchScalarFieldEnum[]
+  }
+
+  /**
+   * ImportBatch create
+   */
+  export type ImportBatchCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImportBatch
+     */
+    select?: ImportBatchSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImportBatch
+     */
+    omit?: ImportBatchOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ImportBatchInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ImportBatch.
+     */
+    data: XOR<ImportBatchCreateInput, ImportBatchUncheckedCreateInput>
+  }
+
+  /**
+   * ImportBatch createMany
+   */
+  export type ImportBatchCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ImportBatches.
+     */
+    data: ImportBatchCreateManyInput | ImportBatchCreateManyInput[]
+  }
+
+  /**
+   * ImportBatch createManyAndReturn
+   */
+  export type ImportBatchCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImportBatch
+     */
+    select?: ImportBatchSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImportBatch
+     */
+    omit?: ImportBatchOmit<ExtArgs> | null
+    /**
+     * The data used to create many ImportBatches.
+     */
+    data: ImportBatchCreateManyInput | ImportBatchCreateManyInput[]
+  }
+
+  /**
+   * ImportBatch update
+   */
+  export type ImportBatchUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImportBatch
+     */
+    select?: ImportBatchSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImportBatch
+     */
+    omit?: ImportBatchOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ImportBatchInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ImportBatch.
+     */
+    data: XOR<ImportBatchUpdateInput, ImportBatchUncheckedUpdateInput>
+    /**
+     * Choose, which ImportBatch to update.
+     */
+    where: ImportBatchWhereUniqueInput
+  }
+
+  /**
+   * ImportBatch updateMany
+   */
+  export type ImportBatchUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ImportBatches.
+     */
+    data: XOR<ImportBatchUpdateManyMutationInput, ImportBatchUncheckedUpdateManyInput>
+    /**
+     * Filter which ImportBatches to update
+     */
+    where?: ImportBatchWhereInput
+    /**
+     * Limit how many ImportBatches to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ImportBatch updateManyAndReturn
+   */
+  export type ImportBatchUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImportBatch
+     */
+    select?: ImportBatchSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImportBatch
+     */
+    omit?: ImportBatchOmit<ExtArgs> | null
+    /**
+     * The data used to update ImportBatches.
+     */
+    data: XOR<ImportBatchUpdateManyMutationInput, ImportBatchUncheckedUpdateManyInput>
+    /**
+     * Filter which ImportBatches to update
+     */
+    where?: ImportBatchWhereInput
+    /**
+     * Limit how many ImportBatches to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ImportBatch upsert
+   */
+  export type ImportBatchUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImportBatch
+     */
+    select?: ImportBatchSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImportBatch
+     */
+    omit?: ImportBatchOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ImportBatchInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ImportBatch to update in case it exists.
+     */
+    where: ImportBatchWhereUniqueInput
+    /**
+     * In case the ImportBatch found by the `where` argument doesn't exist, create a new ImportBatch with this data.
+     */
+    create: XOR<ImportBatchCreateInput, ImportBatchUncheckedCreateInput>
+    /**
+     * In case the ImportBatch was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ImportBatchUpdateInput, ImportBatchUncheckedUpdateInput>
+  }
+
+  /**
+   * ImportBatch delete
+   */
+  export type ImportBatchDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImportBatch
+     */
+    select?: ImportBatchSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImportBatch
+     */
+    omit?: ImportBatchOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ImportBatchInclude<ExtArgs> | null
+    /**
+     * Filter which ImportBatch to delete.
+     */
+    where: ImportBatchWhereUniqueInput
+  }
+
+  /**
+   * ImportBatch deleteMany
+   */
+  export type ImportBatchDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ImportBatches to delete
+     */
+    where?: ImportBatchWhereInput
+    /**
+     * Limit how many ImportBatches to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ImportBatch.titles
+   */
+  export type ImportBatch$titlesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Title
+     */
+    select?: TitleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Title
+     */
+    omit?: TitleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TitleInclude<ExtArgs> | null
+    where?: TitleWhereInput
+    orderBy?: TitleOrderByWithRelationInput | TitleOrderByWithRelationInput[]
+    cursor?: TitleWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TitleScalarFieldEnum | TitleScalarFieldEnum[]
+  }
+
+  /**
+   * ImportBatch without action
+   */
+  export type ImportBatchDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImportBatch
+     */
+    select?: ImportBatchSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImportBatch
+     */
+    omit?: ImportBatchOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ImportBatchInclude<ExtArgs> | null
   }
 
 
@@ -2750,7 +4229,7 @@ export namespace Prisma {
     dateEffective: Date
     amount: number
     paymentMethod: $Enums.PaymentMethod
-    bankAccountId: string | null
+    bankAccountId: string
     bankAccountLabelSnapshot: string | null
     interest: number
     fine: number
@@ -2796,7 +4275,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     title?: boolean | TitleDefaultArgs<ExtArgs>
-    bankAccount?: boolean | Entry$bankAccountArgs<ExtArgs>
+    bankAccount?: boolean | BankAccountDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["entry"]>
 
   export type EntrySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -2815,7 +4294,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     title?: boolean | TitleDefaultArgs<ExtArgs>
-    bankAccount?: boolean | Entry$bankAccountArgs<ExtArgs>
+    bankAccount?: boolean | BankAccountDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["entry"]>
 
   export type EntrySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -2834,7 +4313,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     title?: boolean | TitleDefaultArgs<ExtArgs>
-    bankAccount?: boolean | Entry$bankAccountArgs<ExtArgs>
+    bankAccount?: boolean | BankAccountDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["entry"]>
 
   export type EntrySelectScalar = {
@@ -2857,22 +4336,22 @@ export namespace Prisma {
   export type EntryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "titleId" | "dateEffective" | "amount" | "paymentMethod" | "bankAccountId" | "bankAccountLabelSnapshot" | "interest" | "fine" | "discount" | "note" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["entry"]>
   export type EntryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     title?: boolean | TitleDefaultArgs<ExtArgs>
-    bankAccount?: boolean | Entry$bankAccountArgs<ExtArgs>
+    bankAccount?: boolean | BankAccountDefaultArgs<ExtArgs>
   }
   export type EntryIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     title?: boolean | TitleDefaultArgs<ExtArgs>
-    bankAccount?: boolean | Entry$bankAccountArgs<ExtArgs>
+    bankAccount?: boolean | BankAccountDefaultArgs<ExtArgs>
   }
   export type EntryIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     title?: boolean | TitleDefaultArgs<ExtArgs>
-    bankAccount?: boolean | Entry$bankAccountArgs<ExtArgs>
+    bankAccount?: boolean | BankAccountDefaultArgs<ExtArgs>
   }
 
   export type $EntryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Entry"
     objects: {
       title: Prisma.$TitlePayload<ExtArgs>
-      bankAccount: Prisma.$BankAccountPayload<ExtArgs> | null
+      bankAccount: Prisma.$BankAccountPayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -2880,7 +4359,7 @@ export namespace Prisma {
       dateEffective: Date
       amount: number
       paymentMethod: $Enums.PaymentMethod
-      bankAccountId: string | null
+      bankAccountId: string
       bankAccountLabelSnapshot: string | null
       interest: number
       fine: number
@@ -3284,7 +4763,7 @@ export namespace Prisma {
   export interface Prisma__EntryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     title<T extends TitleDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TitleDefaultArgs<ExtArgs>>): Prisma__TitleClient<$Result.GetResult<Prisma.$TitlePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    bankAccount<T extends Entry$bankAccountArgs<ExtArgs> = {}>(args?: Subset<T, Entry$bankAccountArgs<ExtArgs>>): Prisma__BankAccountClient<$Result.GetResult<Prisma.$BankAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    bankAccount<T extends BankAccountDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BankAccountDefaultArgs<ExtArgs>>): Prisma__BankAccountClient<$Result.GetResult<Prisma.$BankAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3722,25 +5201,6 @@ export namespace Prisma {
   }
 
   /**
-   * Entry.bankAccount
-   */
-  export type Entry$bankAccountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the BankAccount
-     */
-    select?: BankAccountSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the BankAccount
-     */
-    omit?: BankAccountOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: BankAccountInclude<ExtArgs> | null
-    where?: BankAccountWhereInput
-  }
-
-  /**
    * Entry without action
    */
   export type EntryDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3765,13 +5225,26 @@ export namespace Prisma {
 
   export type AggregateBankAccount = {
     _count: BankAccountCountAggregateOutputType | null
+    _avg: BankAccountAvgAggregateOutputType | null
+    _sum: BankAccountSumAggregateOutputType | null
     _min: BankAccountMinAggregateOutputType | null
     _max: BankAccountMaxAggregateOutputType | null
+  }
+
+  export type BankAccountAvgAggregateOutputType = {
+    initialBalance: number | null
+  }
+
+  export type BankAccountSumAggregateOutputType = {
+    initialBalance: number | null
   }
 
   export type BankAccountMinAggregateOutputType = {
     id: string | null
     name: string | null
+    agency: string | null
+    accountNumber: string | null
+    initialBalance: number | null
     isActive: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -3780,6 +5253,9 @@ export namespace Prisma {
   export type BankAccountMaxAggregateOutputType = {
     id: string | null
     name: string | null
+    agency: string | null
+    accountNumber: string | null
+    initialBalance: number | null
     isActive: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -3788,6 +5264,9 @@ export namespace Prisma {
   export type BankAccountCountAggregateOutputType = {
     id: number
     name: number
+    agency: number
+    accountNumber: number
+    initialBalance: number
     isActive: number
     createdAt: number
     updatedAt: number
@@ -3795,9 +5274,20 @@ export namespace Prisma {
   }
 
 
+  export type BankAccountAvgAggregateInputType = {
+    initialBalance?: true
+  }
+
+  export type BankAccountSumAggregateInputType = {
+    initialBalance?: true
+  }
+
   export type BankAccountMinAggregateInputType = {
     id?: true
     name?: true
+    agency?: true
+    accountNumber?: true
+    initialBalance?: true
     isActive?: true
     createdAt?: true
     updatedAt?: true
@@ -3806,6 +5296,9 @@ export namespace Prisma {
   export type BankAccountMaxAggregateInputType = {
     id?: true
     name?: true
+    agency?: true
+    accountNumber?: true
+    initialBalance?: true
     isActive?: true
     createdAt?: true
     updatedAt?: true
@@ -3814,6 +5307,9 @@ export namespace Prisma {
   export type BankAccountCountAggregateInputType = {
     id?: true
     name?: true
+    agency?: true
+    accountNumber?: true
+    initialBalance?: true
     isActive?: true
     createdAt?: true
     updatedAt?: true
@@ -3858,6 +5354,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: BankAccountAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: BankAccountSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: BankAccountMinAggregateInputType
@@ -3888,6 +5396,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: BankAccountCountAggregateInputType | true
+    _avg?: BankAccountAvgAggregateInputType
+    _sum?: BankAccountSumAggregateInputType
     _min?: BankAccountMinAggregateInputType
     _max?: BankAccountMaxAggregateInputType
   }
@@ -3895,10 +5405,15 @@ export namespace Prisma {
   export type BankAccountGroupByOutputType = {
     id: string
     name: string
+    agency: string | null
+    accountNumber: string | null
+    initialBalance: number
     isActive: boolean
     createdAt: Date
     updatedAt: Date
     _count: BankAccountCountAggregateOutputType | null
+    _avg: BankAccountAvgAggregateOutputType | null
+    _sum: BankAccountSumAggregateOutputType | null
     _min: BankAccountMinAggregateOutputType | null
     _max: BankAccountMaxAggregateOutputType | null
   }
@@ -3920,16 +5435,23 @@ export namespace Prisma {
   export type BankAccountSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     name?: boolean
+    agency?: boolean
+    accountNumber?: boolean
+    initialBalance?: boolean
     isActive?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     entries?: boolean | BankAccount$entriesArgs<ExtArgs>
+    vendors?: boolean | BankAccount$vendorsArgs<ExtArgs>
     _count?: boolean | BankAccountCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["bankAccount"]>
 
   export type BankAccountSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     name?: boolean
+    agency?: boolean
+    accountNumber?: boolean
+    initialBalance?: boolean
     isActive?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -3938,6 +5460,9 @@ export namespace Prisma {
   export type BankAccountSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     name?: boolean
+    agency?: boolean
+    accountNumber?: boolean
+    initialBalance?: boolean
     isActive?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -3946,14 +5471,18 @@ export namespace Prisma {
   export type BankAccountSelectScalar = {
     id?: boolean
     name?: boolean
+    agency?: boolean
+    accountNumber?: boolean
+    initialBalance?: boolean
     isActive?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type BankAccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["bankAccount"]>
+  export type BankAccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "agency" | "accountNumber" | "initialBalance" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["bankAccount"]>
   export type BankAccountInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     entries?: boolean | BankAccount$entriesArgs<ExtArgs>
+    vendors?: boolean | BankAccount$vendorsArgs<ExtArgs>
     _count?: boolean | BankAccountCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type BankAccountIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -3963,10 +5492,14 @@ export namespace Prisma {
     name: "BankAccount"
     objects: {
       entries: Prisma.$EntryPayload<ExtArgs>[]
+      vendors: Prisma.$VendorPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       name: string
+      agency: string | null
+      accountNumber: string | null
+      initialBalance: number
       isActive: boolean
       createdAt: Date
       updatedAt: Date
@@ -4365,6 +5898,7 @@ export namespace Prisma {
   export interface Prisma__BankAccountClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     entries<T extends BankAccount$entriesArgs<ExtArgs> = {}>(args?: Subset<T, BankAccount$entriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    vendors<T extends BankAccount$vendorsArgs<ExtArgs> = {}>(args?: Subset<T, BankAccount$vendorsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VendorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4396,6 +5930,9 @@ export namespace Prisma {
   interface BankAccountFieldRefs {
     readonly id: FieldRef<"BankAccount", 'String'>
     readonly name: FieldRef<"BankAccount", 'String'>
+    readonly agency: FieldRef<"BankAccount", 'String'>
+    readonly accountNumber: FieldRef<"BankAccount", 'String'>
+    readonly initialBalance: FieldRef<"BankAccount", 'Float'>
     readonly isActive: FieldRef<"BankAccount", 'Boolean'>
     readonly createdAt: FieldRef<"BankAccount", 'DateTime'>
     readonly updatedAt: FieldRef<"BankAccount", 'DateTime'>
@@ -4809,6 +6346,30 @@ export namespace Prisma {
   }
 
   /**
+   * BankAccount.vendors
+   */
+  export type BankAccount$vendorsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vendor
+     */
+    select?: VendorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vendor
+     */
+    omit?: VendorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VendorInclude<ExtArgs> | null
+    where?: VendorWhereInput
+    orderBy?: VendorOrderByWithRelationInput | VendorOrderByWithRelationInput[]
+    cursor?: VendorWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: VendorScalarFieldEnum | VendorScalarFieldEnum[]
+  }
+
+  /**
    * BankAccount without action
    */
   export type BankAccountDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4824,6 +6385,1124 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: BankAccountInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model Vendor
+   */
+
+  export type AggregateVendor = {
+    _count: VendorCountAggregateOutputType | null
+    _min: VendorMinAggregateOutputType | null
+    _max: VendorMaxAggregateOutputType | null
+  }
+
+  export type VendorMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    doc: string | null
+    defaultBankAccountId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type VendorMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    doc: string | null
+    defaultBankAccountId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type VendorCountAggregateOutputType = {
+    id: number
+    name: number
+    doc: number
+    defaultBankAccountId: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type VendorMinAggregateInputType = {
+    id?: true
+    name?: true
+    doc?: true
+    defaultBankAccountId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type VendorMaxAggregateInputType = {
+    id?: true
+    name?: true
+    doc?: true
+    defaultBankAccountId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type VendorCountAggregateInputType = {
+    id?: true
+    name?: true
+    doc?: true
+    defaultBankAccountId?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type VendorAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Vendor to aggregate.
+     */
+    where?: VendorWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Vendors to fetch.
+     */
+    orderBy?: VendorOrderByWithRelationInput | VendorOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: VendorWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Vendors from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Vendors.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Vendors
+    **/
+    _count?: true | VendorCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: VendorMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: VendorMaxAggregateInputType
+  }
+
+  export type GetVendorAggregateType<T extends VendorAggregateArgs> = {
+        [P in keyof T & keyof AggregateVendor]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateVendor[P]>
+      : GetScalarType<T[P], AggregateVendor[P]>
+  }
+
+
+
+
+  export type VendorGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VendorWhereInput
+    orderBy?: VendorOrderByWithAggregationInput | VendorOrderByWithAggregationInput[]
+    by: VendorScalarFieldEnum[] | VendorScalarFieldEnum
+    having?: VendorScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: VendorCountAggregateInputType | true
+    _min?: VendorMinAggregateInputType
+    _max?: VendorMaxAggregateInputType
+  }
+
+  export type VendorGroupByOutputType = {
+    id: string
+    name: string
+    doc: string
+    defaultBankAccountId: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: VendorCountAggregateOutputType | null
+    _min: VendorMinAggregateOutputType | null
+    _max: VendorMaxAggregateOutputType | null
+  }
+
+  type GetVendorGroupByPayload<T extends VendorGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<VendorGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof VendorGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], VendorGroupByOutputType[P]>
+            : GetScalarType<T[P], VendorGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type VendorSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    doc?: boolean
+    defaultBankAccountId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    titles?: boolean | Vendor$titlesArgs<ExtArgs>
+    defaultBankAccount?: boolean | Vendor$defaultBankAccountArgs<ExtArgs>
+    _count?: boolean | VendorCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["vendor"]>
+
+  export type VendorSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    doc?: boolean
+    defaultBankAccountId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    defaultBankAccount?: boolean | Vendor$defaultBankAccountArgs<ExtArgs>
+  }, ExtArgs["result"]["vendor"]>
+
+  export type VendorSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    doc?: boolean
+    defaultBankAccountId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    defaultBankAccount?: boolean | Vendor$defaultBankAccountArgs<ExtArgs>
+  }, ExtArgs["result"]["vendor"]>
+
+  export type VendorSelectScalar = {
+    id?: boolean
+    name?: boolean
+    doc?: boolean
+    defaultBankAccountId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type VendorOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "doc" | "defaultBankAccountId" | "createdAt" | "updatedAt", ExtArgs["result"]["vendor"]>
+  export type VendorInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    titles?: boolean | Vendor$titlesArgs<ExtArgs>
+    defaultBankAccount?: boolean | Vendor$defaultBankAccountArgs<ExtArgs>
+    _count?: boolean | VendorCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type VendorIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    defaultBankAccount?: boolean | Vendor$defaultBankAccountArgs<ExtArgs>
+  }
+  export type VendorIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    defaultBankAccount?: boolean | Vendor$defaultBankAccountArgs<ExtArgs>
+  }
+
+  export type $VendorPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Vendor"
+    objects: {
+      titles: Prisma.$TitlePayload<ExtArgs>[]
+      defaultBankAccount: Prisma.$BankAccountPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      doc: string
+      defaultBankAccountId: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["vendor"]>
+    composites: {}
+  }
+
+  type VendorGetPayload<S extends boolean | null | undefined | VendorDefaultArgs> = $Result.GetResult<Prisma.$VendorPayload, S>
+
+  type VendorCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<VendorFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: VendorCountAggregateInputType | true
+    }
+
+  export interface VendorDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Vendor'], meta: { name: 'Vendor' } }
+    /**
+     * Find zero or one Vendor that matches the filter.
+     * @param {VendorFindUniqueArgs} args - Arguments to find a Vendor
+     * @example
+     * // Get one Vendor
+     * const vendor = await prisma.vendor.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends VendorFindUniqueArgs>(args: SelectSubset<T, VendorFindUniqueArgs<ExtArgs>>): Prisma__VendorClient<$Result.GetResult<Prisma.$VendorPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Vendor that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {VendorFindUniqueOrThrowArgs} args - Arguments to find a Vendor
+     * @example
+     * // Get one Vendor
+     * const vendor = await prisma.vendor.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends VendorFindUniqueOrThrowArgs>(args: SelectSubset<T, VendorFindUniqueOrThrowArgs<ExtArgs>>): Prisma__VendorClient<$Result.GetResult<Prisma.$VendorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Vendor that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VendorFindFirstArgs} args - Arguments to find a Vendor
+     * @example
+     * // Get one Vendor
+     * const vendor = await prisma.vendor.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends VendorFindFirstArgs>(args?: SelectSubset<T, VendorFindFirstArgs<ExtArgs>>): Prisma__VendorClient<$Result.GetResult<Prisma.$VendorPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Vendor that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VendorFindFirstOrThrowArgs} args - Arguments to find a Vendor
+     * @example
+     * // Get one Vendor
+     * const vendor = await prisma.vendor.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends VendorFindFirstOrThrowArgs>(args?: SelectSubset<T, VendorFindFirstOrThrowArgs<ExtArgs>>): Prisma__VendorClient<$Result.GetResult<Prisma.$VendorPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Vendors that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VendorFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Vendors
+     * const vendors = await prisma.vendor.findMany()
+     * 
+     * // Get first 10 Vendors
+     * const vendors = await prisma.vendor.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const vendorWithIdOnly = await prisma.vendor.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends VendorFindManyArgs>(args?: SelectSubset<T, VendorFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VendorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Vendor.
+     * @param {VendorCreateArgs} args - Arguments to create a Vendor.
+     * @example
+     * // Create one Vendor
+     * const Vendor = await prisma.vendor.create({
+     *   data: {
+     *     // ... data to create a Vendor
+     *   }
+     * })
+     * 
+     */
+    create<T extends VendorCreateArgs>(args: SelectSubset<T, VendorCreateArgs<ExtArgs>>): Prisma__VendorClient<$Result.GetResult<Prisma.$VendorPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Vendors.
+     * @param {VendorCreateManyArgs} args - Arguments to create many Vendors.
+     * @example
+     * // Create many Vendors
+     * const vendor = await prisma.vendor.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends VendorCreateManyArgs>(args?: SelectSubset<T, VendorCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Vendors and returns the data saved in the database.
+     * @param {VendorCreateManyAndReturnArgs} args - Arguments to create many Vendors.
+     * @example
+     * // Create many Vendors
+     * const vendor = await prisma.vendor.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Vendors and only return the `id`
+     * const vendorWithIdOnly = await prisma.vendor.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends VendorCreateManyAndReturnArgs>(args?: SelectSubset<T, VendorCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VendorPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Vendor.
+     * @param {VendorDeleteArgs} args - Arguments to delete one Vendor.
+     * @example
+     * // Delete one Vendor
+     * const Vendor = await prisma.vendor.delete({
+     *   where: {
+     *     // ... filter to delete one Vendor
+     *   }
+     * })
+     * 
+     */
+    delete<T extends VendorDeleteArgs>(args: SelectSubset<T, VendorDeleteArgs<ExtArgs>>): Prisma__VendorClient<$Result.GetResult<Prisma.$VendorPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Vendor.
+     * @param {VendorUpdateArgs} args - Arguments to update one Vendor.
+     * @example
+     * // Update one Vendor
+     * const vendor = await prisma.vendor.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends VendorUpdateArgs>(args: SelectSubset<T, VendorUpdateArgs<ExtArgs>>): Prisma__VendorClient<$Result.GetResult<Prisma.$VendorPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Vendors.
+     * @param {VendorDeleteManyArgs} args - Arguments to filter Vendors to delete.
+     * @example
+     * // Delete a few Vendors
+     * const { count } = await prisma.vendor.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends VendorDeleteManyArgs>(args?: SelectSubset<T, VendorDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Vendors.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VendorUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Vendors
+     * const vendor = await prisma.vendor.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends VendorUpdateManyArgs>(args: SelectSubset<T, VendorUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Vendors and returns the data updated in the database.
+     * @param {VendorUpdateManyAndReturnArgs} args - Arguments to update many Vendors.
+     * @example
+     * // Update many Vendors
+     * const vendor = await prisma.vendor.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Vendors and only return the `id`
+     * const vendorWithIdOnly = await prisma.vendor.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends VendorUpdateManyAndReturnArgs>(args: SelectSubset<T, VendorUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VendorPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Vendor.
+     * @param {VendorUpsertArgs} args - Arguments to update or create a Vendor.
+     * @example
+     * // Update or create a Vendor
+     * const vendor = await prisma.vendor.upsert({
+     *   create: {
+     *     // ... data to create a Vendor
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Vendor we want to update
+     *   }
+     * })
+     */
+    upsert<T extends VendorUpsertArgs>(args: SelectSubset<T, VendorUpsertArgs<ExtArgs>>): Prisma__VendorClient<$Result.GetResult<Prisma.$VendorPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Vendors.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VendorCountArgs} args - Arguments to filter Vendors to count.
+     * @example
+     * // Count the number of Vendors
+     * const count = await prisma.vendor.count({
+     *   where: {
+     *     // ... the filter for the Vendors we want to count
+     *   }
+     * })
+    **/
+    count<T extends VendorCountArgs>(
+      args?: Subset<T, VendorCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], VendorCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Vendor.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VendorAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends VendorAggregateArgs>(args: Subset<T, VendorAggregateArgs>): Prisma.PrismaPromise<GetVendorAggregateType<T>>
+
+    /**
+     * Group by Vendor.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VendorGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends VendorGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: VendorGroupByArgs['orderBy'] }
+        : { orderBy?: VendorGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, VendorGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetVendorGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Vendor model
+   */
+  readonly fields: VendorFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Vendor.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__VendorClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    titles<T extends Vendor$titlesArgs<ExtArgs> = {}>(args?: Subset<T, Vendor$titlesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TitlePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    defaultBankAccount<T extends Vendor$defaultBankAccountArgs<ExtArgs> = {}>(args?: Subset<T, Vendor$defaultBankAccountArgs<ExtArgs>>): Prisma__BankAccountClient<$Result.GetResult<Prisma.$BankAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Vendor model
+   */
+  interface VendorFieldRefs {
+    readonly id: FieldRef<"Vendor", 'String'>
+    readonly name: FieldRef<"Vendor", 'String'>
+    readonly doc: FieldRef<"Vendor", 'String'>
+    readonly defaultBankAccountId: FieldRef<"Vendor", 'String'>
+    readonly createdAt: FieldRef<"Vendor", 'DateTime'>
+    readonly updatedAt: FieldRef<"Vendor", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Vendor findUnique
+   */
+  export type VendorFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vendor
+     */
+    select?: VendorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vendor
+     */
+    omit?: VendorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VendorInclude<ExtArgs> | null
+    /**
+     * Filter, which Vendor to fetch.
+     */
+    where: VendorWhereUniqueInput
+  }
+
+  /**
+   * Vendor findUniqueOrThrow
+   */
+  export type VendorFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vendor
+     */
+    select?: VendorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vendor
+     */
+    omit?: VendorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VendorInclude<ExtArgs> | null
+    /**
+     * Filter, which Vendor to fetch.
+     */
+    where: VendorWhereUniqueInput
+  }
+
+  /**
+   * Vendor findFirst
+   */
+  export type VendorFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vendor
+     */
+    select?: VendorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vendor
+     */
+    omit?: VendorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VendorInclude<ExtArgs> | null
+    /**
+     * Filter, which Vendor to fetch.
+     */
+    where?: VendorWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Vendors to fetch.
+     */
+    orderBy?: VendorOrderByWithRelationInput | VendorOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Vendors.
+     */
+    cursor?: VendorWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Vendors from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Vendors.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Vendors.
+     */
+    distinct?: VendorScalarFieldEnum | VendorScalarFieldEnum[]
+  }
+
+  /**
+   * Vendor findFirstOrThrow
+   */
+  export type VendorFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vendor
+     */
+    select?: VendorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vendor
+     */
+    omit?: VendorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VendorInclude<ExtArgs> | null
+    /**
+     * Filter, which Vendor to fetch.
+     */
+    where?: VendorWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Vendors to fetch.
+     */
+    orderBy?: VendorOrderByWithRelationInput | VendorOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Vendors.
+     */
+    cursor?: VendorWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Vendors from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Vendors.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Vendors.
+     */
+    distinct?: VendorScalarFieldEnum | VendorScalarFieldEnum[]
+  }
+
+  /**
+   * Vendor findMany
+   */
+  export type VendorFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vendor
+     */
+    select?: VendorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vendor
+     */
+    omit?: VendorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VendorInclude<ExtArgs> | null
+    /**
+     * Filter, which Vendors to fetch.
+     */
+    where?: VendorWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Vendors to fetch.
+     */
+    orderBy?: VendorOrderByWithRelationInput | VendorOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Vendors.
+     */
+    cursor?: VendorWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Vendors from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Vendors.
+     */
+    skip?: number
+    distinct?: VendorScalarFieldEnum | VendorScalarFieldEnum[]
+  }
+
+  /**
+   * Vendor create
+   */
+  export type VendorCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vendor
+     */
+    select?: VendorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vendor
+     */
+    omit?: VendorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VendorInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Vendor.
+     */
+    data: XOR<VendorCreateInput, VendorUncheckedCreateInput>
+  }
+
+  /**
+   * Vendor createMany
+   */
+  export type VendorCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Vendors.
+     */
+    data: VendorCreateManyInput | VendorCreateManyInput[]
+  }
+
+  /**
+   * Vendor createManyAndReturn
+   */
+  export type VendorCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vendor
+     */
+    select?: VendorSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vendor
+     */
+    omit?: VendorOmit<ExtArgs> | null
+    /**
+     * The data used to create many Vendors.
+     */
+    data: VendorCreateManyInput | VendorCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VendorIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Vendor update
+   */
+  export type VendorUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vendor
+     */
+    select?: VendorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vendor
+     */
+    omit?: VendorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VendorInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Vendor.
+     */
+    data: XOR<VendorUpdateInput, VendorUncheckedUpdateInput>
+    /**
+     * Choose, which Vendor to update.
+     */
+    where: VendorWhereUniqueInput
+  }
+
+  /**
+   * Vendor updateMany
+   */
+  export type VendorUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Vendors.
+     */
+    data: XOR<VendorUpdateManyMutationInput, VendorUncheckedUpdateManyInput>
+    /**
+     * Filter which Vendors to update
+     */
+    where?: VendorWhereInput
+    /**
+     * Limit how many Vendors to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Vendor updateManyAndReturn
+   */
+  export type VendorUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vendor
+     */
+    select?: VendorSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vendor
+     */
+    omit?: VendorOmit<ExtArgs> | null
+    /**
+     * The data used to update Vendors.
+     */
+    data: XOR<VendorUpdateManyMutationInput, VendorUncheckedUpdateManyInput>
+    /**
+     * Filter which Vendors to update
+     */
+    where?: VendorWhereInput
+    /**
+     * Limit how many Vendors to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VendorIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Vendor upsert
+   */
+  export type VendorUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vendor
+     */
+    select?: VendorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vendor
+     */
+    omit?: VendorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VendorInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Vendor to update in case it exists.
+     */
+    where: VendorWhereUniqueInput
+    /**
+     * In case the Vendor found by the `where` argument doesn't exist, create a new Vendor with this data.
+     */
+    create: XOR<VendorCreateInput, VendorUncheckedCreateInput>
+    /**
+     * In case the Vendor was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<VendorUpdateInput, VendorUncheckedUpdateInput>
+  }
+
+  /**
+   * Vendor delete
+   */
+  export type VendorDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vendor
+     */
+    select?: VendorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vendor
+     */
+    omit?: VendorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VendorInclude<ExtArgs> | null
+    /**
+     * Filter which Vendor to delete.
+     */
+    where: VendorWhereUniqueInput
+  }
+
+  /**
+   * Vendor deleteMany
+   */
+  export type VendorDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Vendors to delete
+     */
+    where?: VendorWhereInput
+    /**
+     * Limit how many Vendors to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Vendor.titles
+   */
+  export type Vendor$titlesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Title
+     */
+    select?: TitleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Title
+     */
+    omit?: TitleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TitleInclude<ExtArgs> | null
+    where?: TitleWhereInput
+    orderBy?: TitleOrderByWithRelationInput | TitleOrderByWithRelationInput[]
+    cursor?: TitleWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TitleScalarFieldEnum | TitleScalarFieldEnum[]
+  }
+
+  /**
+   * Vendor.defaultBankAccount
+   */
+  export type Vendor$defaultBankAccountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BankAccount
+     */
+    select?: BankAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BankAccount
+     */
+    omit?: BankAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BankAccountInclude<ExtArgs> | null
+    where?: BankAccountWhereInput
+  }
+
+  /**
+   * Vendor without action
+   */
+  export type VendorDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vendor
+     */
+    select?: VendorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vendor
+     */
+    omit?: VendorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VendorInclude<ExtArgs> | null
   }
 
 
@@ -5871,11 +8550,26 @@ export namespace Prisma {
     paidOffDate: 'paidOffDate',
     origin: 'origin',
     dedupeKey: 'dedupeKey',
+    vendorId: 'vendorId',
+    importBatchId: 'importBatchId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
 
   export type TitleScalarFieldEnum = (typeof TitleScalarFieldEnum)[keyof typeof TitleScalarFieldEnum]
+
+
+  export const ImportBatchScalarFieldEnum: {
+    id: 'id',
+    createdAt: 'createdAt',
+    fileName: 'fileName',
+    note: 'note',
+    statsCreated: 'statsCreated',
+    statsUpdated: 'statsUpdated',
+    statsSkipped: 'statsSkipped'
+  };
+
+  export type ImportBatchScalarFieldEnum = (typeof ImportBatchScalarFieldEnum)[keyof typeof ImportBatchScalarFieldEnum]
 
 
   export const EntryScalarFieldEnum: {
@@ -5901,12 +8595,27 @@ export namespace Prisma {
   export const BankAccountScalarFieldEnum: {
     id: 'id',
     name: 'name',
+    agency: 'agency',
+    accountNumber: 'accountNumber',
+    initialBalance: 'initialBalance',
     isActive: 'isActive',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
 
   export type BankAccountScalarFieldEnum = (typeof BankAccountScalarFieldEnum)[keyof typeof BankAccountScalarFieldEnum]
+
+
+  export const VendorScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    doc: 'doc',
+    defaultBankAccountId: 'defaultBankAccountId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type VendorScalarFieldEnum = (typeof VendorScalarFieldEnum)[keyof typeof VendorScalarFieldEnum]
 
 
   export const AuditLogScalarFieldEnum: {
@@ -5986,6 +8695,13 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Int'
+   */
+  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+  /**
    * Reference to a field of type 'PaymentMethod'
    */
   export type EnumPaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentMethod'>
@@ -6011,13 +8727,6 @@ export namespace Prisma {
    */
   export type EnumAuditEntityTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AuditEntityType'>
     
-
-
-  /**
-   * Reference to a field of type 'Int'
-   */
-  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
   /**
    * Deep Input Types
    */
@@ -6040,9 +8749,13 @@ export namespace Prisma {
     paidOffDate?: DateTimeNullableFilter<"Title"> | Date | string | null
     origin?: EnumTitleOriginFilter<"Title"> | $Enums.TitleOrigin
     dedupeKey?: StringFilter<"Title"> | string
+    vendorId?: StringNullableFilter<"Title"> | string | null
+    importBatchId?: StringNullableFilter<"Title"> | string | null
     createdAt?: DateTimeFilter<"Title"> | Date | string
     updatedAt?: DateTimeFilter<"Title"> | Date | string
     entries?: EntryListRelationFilter
+    vendor?: XOR<VendorNullableScalarRelationFilter, VendorWhereInput> | null
+    importBatch?: XOR<ImportBatchNullableScalarRelationFilter, ImportBatchWhereInput> | null
   }
 
   export type TitleOrderByWithRelationInput = {
@@ -6059,9 +8772,13 @@ export namespace Prisma {
     paidOffDate?: SortOrderInput | SortOrder
     origin?: SortOrder
     dedupeKey?: SortOrder
+    vendorId?: SortOrderInput | SortOrder
+    importBatchId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     entries?: EntryOrderByRelationAggregateInput
+    vendor?: VendorOrderByWithRelationInput
+    importBatch?: ImportBatchOrderByWithRelationInput
   }
 
   export type TitleWhereUniqueInput = Prisma.AtLeast<{
@@ -6081,9 +8798,13 @@ export namespace Prisma {
     status?: EnumTitleStatusFilter<"Title"> | $Enums.TitleStatus
     paidOffDate?: DateTimeNullableFilter<"Title"> | Date | string | null
     origin?: EnumTitleOriginFilter<"Title"> | $Enums.TitleOrigin
+    vendorId?: StringNullableFilter<"Title"> | string | null
+    importBatchId?: StringNullableFilter<"Title"> | string | null
     createdAt?: DateTimeFilter<"Title"> | Date | string
     updatedAt?: DateTimeFilter<"Title"> | Date | string
     entries?: EntryListRelationFilter
+    vendor?: XOR<VendorNullableScalarRelationFilter, VendorWhereInput> | null
+    importBatch?: XOR<ImportBatchNullableScalarRelationFilter, ImportBatchWhereInput> | null
   }, "id" | "dedupeKey">
 
   export type TitleOrderByWithAggregationInput = {
@@ -6100,6 +8821,8 @@ export namespace Prisma {
     paidOffDate?: SortOrderInput | SortOrder
     origin?: SortOrder
     dedupeKey?: SortOrder
+    vendorId?: SortOrderInput | SortOrder
+    importBatchId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: TitleCountOrderByAggregateInput
@@ -6126,8 +8849,77 @@ export namespace Prisma {
     paidOffDate?: DateTimeNullableWithAggregatesFilter<"Title"> | Date | string | null
     origin?: EnumTitleOriginWithAggregatesFilter<"Title"> | $Enums.TitleOrigin
     dedupeKey?: StringWithAggregatesFilter<"Title"> | string
+    vendorId?: StringNullableWithAggregatesFilter<"Title"> | string | null
+    importBatchId?: StringNullableWithAggregatesFilter<"Title"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Title"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Title"> | Date | string
+  }
+
+  export type ImportBatchWhereInput = {
+    AND?: ImportBatchWhereInput | ImportBatchWhereInput[]
+    OR?: ImportBatchWhereInput[]
+    NOT?: ImportBatchWhereInput | ImportBatchWhereInput[]
+    id?: StringFilter<"ImportBatch"> | string
+    createdAt?: DateTimeFilter<"ImportBatch"> | Date | string
+    fileName?: StringFilter<"ImportBatch"> | string
+    note?: StringNullableFilter<"ImportBatch"> | string | null
+    statsCreated?: IntFilter<"ImportBatch"> | number
+    statsUpdated?: IntFilter<"ImportBatch"> | number
+    statsSkipped?: IntFilter<"ImportBatch"> | number
+    titles?: TitleListRelationFilter
+  }
+
+  export type ImportBatchOrderByWithRelationInput = {
+    id?: SortOrder
+    createdAt?: SortOrder
+    fileName?: SortOrder
+    note?: SortOrderInput | SortOrder
+    statsCreated?: SortOrder
+    statsUpdated?: SortOrder
+    statsSkipped?: SortOrder
+    titles?: TitleOrderByRelationAggregateInput
+  }
+
+  export type ImportBatchWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ImportBatchWhereInput | ImportBatchWhereInput[]
+    OR?: ImportBatchWhereInput[]
+    NOT?: ImportBatchWhereInput | ImportBatchWhereInput[]
+    createdAt?: DateTimeFilter<"ImportBatch"> | Date | string
+    fileName?: StringFilter<"ImportBatch"> | string
+    note?: StringNullableFilter<"ImportBatch"> | string | null
+    statsCreated?: IntFilter<"ImportBatch"> | number
+    statsUpdated?: IntFilter<"ImportBatch"> | number
+    statsSkipped?: IntFilter<"ImportBatch"> | number
+    titles?: TitleListRelationFilter
+  }, "id">
+
+  export type ImportBatchOrderByWithAggregationInput = {
+    id?: SortOrder
+    createdAt?: SortOrder
+    fileName?: SortOrder
+    note?: SortOrderInput | SortOrder
+    statsCreated?: SortOrder
+    statsUpdated?: SortOrder
+    statsSkipped?: SortOrder
+    _count?: ImportBatchCountOrderByAggregateInput
+    _avg?: ImportBatchAvgOrderByAggregateInput
+    _max?: ImportBatchMaxOrderByAggregateInput
+    _min?: ImportBatchMinOrderByAggregateInput
+    _sum?: ImportBatchSumOrderByAggregateInput
+  }
+
+  export type ImportBatchScalarWhereWithAggregatesInput = {
+    AND?: ImportBatchScalarWhereWithAggregatesInput | ImportBatchScalarWhereWithAggregatesInput[]
+    OR?: ImportBatchScalarWhereWithAggregatesInput[]
+    NOT?: ImportBatchScalarWhereWithAggregatesInput | ImportBatchScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ImportBatch"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"ImportBatch"> | Date | string
+    fileName?: StringWithAggregatesFilter<"ImportBatch"> | string
+    note?: StringNullableWithAggregatesFilter<"ImportBatch"> | string | null
+    statsCreated?: IntWithAggregatesFilter<"ImportBatch"> | number
+    statsUpdated?: IntWithAggregatesFilter<"ImportBatch"> | number
+    statsSkipped?: IntWithAggregatesFilter<"ImportBatch"> | number
   }
 
   export type EntryWhereInput = {
@@ -6139,7 +8931,7 @@ export namespace Prisma {
     dateEffective?: DateTimeFilter<"Entry"> | Date | string
     amount?: FloatFilter<"Entry"> | number
     paymentMethod?: EnumPaymentMethodFilter<"Entry"> | $Enums.PaymentMethod
-    bankAccountId?: StringNullableFilter<"Entry"> | string | null
+    bankAccountId?: StringFilter<"Entry"> | string
     bankAccountLabelSnapshot?: StringNullableFilter<"Entry"> | string | null
     interest?: FloatFilter<"Entry"> | number
     fine?: FloatFilter<"Entry"> | number
@@ -6149,7 +8941,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Entry"> | Date | string
     updatedAt?: DateTimeFilter<"Entry"> | Date | string
     title?: XOR<TitleScalarRelationFilter, TitleWhereInput>
-    bankAccount?: XOR<BankAccountNullableScalarRelationFilter, BankAccountWhereInput> | null
+    bankAccount?: XOR<BankAccountScalarRelationFilter, BankAccountWhereInput>
   }
 
   export type EntryOrderByWithRelationInput = {
@@ -6158,7 +8950,7 @@ export namespace Prisma {
     dateEffective?: SortOrder
     amount?: SortOrder
     paymentMethod?: SortOrder
-    bankAccountId?: SortOrderInput | SortOrder
+    bankAccountId?: SortOrder
     bankAccountLabelSnapshot?: SortOrderInput | SortOrder
     interest?: SortOrder
     fine?: SortOrder
@@ -6180,7 +8972,7 @@ export namespace Prisma {
     dateEffective?: DateTimeFilter<"Entry"> | Date | string
     amount?: FloatFilter<"Entry"> | number
     paymentMethod?: EnumPaymentMethodFilter<"Entry"> | $Enums.PaymentMethod
-    bankAccountId?: StringNullableFilter<"Entry"> | string | null
+    bankAccountId?: StringFilter<"Entry"> | string
     bankAccountLabelSnapshot?: StringNullableFilter<"Entry"> | string | null
     interest?: FloatFilter<"Entry"> | number
     fine?: FloatFilter<"Entry"> | number
@@ -6190,7 +8982,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Entry"> | Date | string
     updatedAt?: DateTimeFilter<"Entry"> | Date | string
     title?: XOR<TitleScalarRelationFilter, TitleWhereInput>
-    bankAccount?: XOR<BankAccountNullableScalarRelationFilter, BankAccountWhereInput> | null
+    bankAccount?: XOR<BankAccountScalarRelationFilter, BankAccountWhereInput>
   }, "id">
 
   export type EntryOrderByWithAggregationInput = {
@@ -6199,7 +8991,7 @@ export namespace Prisma {
     dateEffective?: SortOrder
     amount?: SortOrder
     paymentMethod?: SortOrder
-    bankAccountId?: SortOrderInput | SortOrder
+    bankAccountId?: SortOrder
     bankAccountLabelSnapshot?: SortOrderInput | SortOrder
     interest?: SortOrder
     fine?: SortOrder
@@ -6224,7 +9016,7 @@ export namespace Prisma {
     dateEffective?: DateTimeWithAggregatesFilter<"Entry"> | Date | string
     amount?: FloatWithAggregatesFilter<"Entry"> | number
     paymentMethod?: EnumPaymentMethodWithAggregatesFilter<"Entry"> | $Enums.PaymentMethod
-    bankAccountId?: StringNullableWithAggregatesFilter<"Entry"> | string | null
+    bankAccountId?: StringWithAggregatesFilter<"Entry"> | string
     bankAccountLabelSnapshot?: StringNullableWithAggregatesFilter<"Entry"> | string | null
     interest?: FloatWithAggregatesFilter<"Entry"> | number
     fine?: FloatWithAggregatesFilter<"Entry"> | number
@@ -6241,19 +9033,27 @@ export namespace Prisma {
     NOT?: BankAccountWhereInput | BankAccountWhereInput[]
     id?: StringFilter<"BankAccount"> | string
     name?: StringFilter<"BankAccount"> | string
+    agency?: StringNullableFilter<"BankAccount"> | string | null
+    accountNumber?: StringNullableFilter<"BankAccount"> | string | null
+    initialBalance?: FloatFilter<"BankAccount"> | number
     isActive?: BoolFilter<"BankAccount"> | boolean
     createdAt?: DateTimeFilter<"BankAccount"> | Date | string
     updatedAt?: DateTimeFilter<"BankAccount"> | Date | string
     entries?: EntryListRelationFilter
+    vendors?: VendorListRelationFilter
   }
 
   export type BankAccountOrderByWithRelationInput = {
     id?: SortOrder
     name?: SortOrder
+    agency?: SortOrderInput | SortOrder
+    accountNumber?: SortOrderInput | SortOrder
+    initialBalance?: SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     entries?: EntryOrderByRelationAggregateInput
+    vendors?: VendorOrderByRelationAggregateInput
   }
 
   export type BankAccountWhereUniqueInput = Prisma.AtLeast<{
@@ -6262,21 +9062,30 @@ export namespace Prisma {
     OR?: BankAccountWhereInput[]
     NOT?: BankAccountWhereInput | BankAccountWhereInput[]
     name?: StringFilter<"BankAccount"> | string
+    agency?: StringNullableFilter<"BankAccount"> | string | null
+    accountNumber?: StringNullableFilter<"BankAccount"> | string | null
+    initialBalance?: FloatFilter<"BankAccount"> | number
     isActive?: BoolFilter<"BankAccount"> | boolean
     createdAt?: DateTimeFilter<"BankAccount"> | Date | string
     updatedAt?: DateTimeFilter<"BankAccount"> | Date | string
     entries?: EntryListRelationFilter
+    vendors?: VendorListRelationFilter
   }, "id">
 
   export type BankAccountOrderByWithAggregationInput = {
     id?: SortOrder
     name?: SortOrder
+    agency?: SortOrderInput | SortOrder
+    accountNumber?: SortOrderInput | SortOrder
+    initialBalance?: SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: BankAccountCountOrderByAggregateInput
+    _avg?: BankAccountAvgOrderByAggregateInput
     _max?: BankAccountMaxOrderByAggregateInput
     _min?: BankAccountMinOrderByAggregateInput
+    _sum?: BankAccountSumOrderByAggregateInput
   }
 
   export type BankAccountScalarWhereWithAggregatesInput = {
@@ -6285,9 +9094,76 @@ export namespace Prisma {
     NOT?: BankAccountScalarWhereWithAggregatesInput | BankAccountScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"BankAccount"> | string
     name?: StringWithAggregatesFilter<"BankAccount"> | string
+    agency?: StringNullableWithAggregatesFilter<"BankAccount"> | string | null
+    accountNumber?: StringNullableWithAggregatesFilter<"BankAccount"> | string | null
+    initialBalance?: FloatWithAggregatesFilter<"BankAccount"> | number
     isActive?: BoolWithAggregatesFilter<"BankAccount"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"BankAccount"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"BankAccount"> | Date | string
+  }
+
+  export type VendorWhereInput = {
+    AND?: VendorWhereInput | VendorWhereInput[]
+    OR?: VendorWhereInput[]
+    NOT?: VendorWhereInput | VendorWhereInput[]
+    id?: StringFilter<"Vendor"> | string
+    name?: StringFilter<"Vendor"> | string
+    doc?: StringFilter<"Vendor"> | string
+    defaultBankAccountId?: StringNullableFilter<"Vendor"> | string | null
+    createdAt?: DateTimeFilter<"Vendor"> | Date | string
+    updatedAt?: DateTimeFilter<"Vendor"> | Date | string
+    titles?: TitleListRelationFilter
+    defaultBankAccount?: XOR<BankAccountNullableScalarRelationFilter, BankAccountWhereInput> | null
+  }
+
+  export type VendorOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    doc?: SortOrder
+    defaultBankAccountId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    titles?: TitleOrderByRelationAggregateInput
+    defaultBankAccount?: BankAccountOrderByWithRelationInput
+  }
+
+  export type VendorWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    doc_name?: VendorDocNameCompoundUniqueInput
+    AND?: VendorWhereInput | VendorWhereInput[]
+    OR?: VendorWhereInput[]
+    NOT?: VendorWhereInput | VendorWhereInput[]
+    name?: StringFilter<"Vendor"> | string
+    doc?: StringFilter<"Vendor"> | string
+    defaultBankAccountId?: StringNullableFilter<"Vendor"> | string | null
+    createdAt?: DateTimeFilter<"Vendor"> | Date | string
+    updatedAt?: DateTimeFilter<"Vendor"> | Date | string
+    titles?: TitleListRelationFilter
+    defaultBankAccount?: XOR<BankAccountNullableScalarRelationFilter, BankAccountWhereInput> | null
+  }, "id" | "doc_name">
+
+  export type VendorOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    doc?: SortOrder
+    defaultBankAccountId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: VendorCountOrderByAggregateInput
+    _max?: VendorMaxOrderByAggregateInput
+    _min?: VendorMinOrderByAggregateInput
+  }
+
+  export type VendorScalarWhereWithAggregatesInput = {
+    AND?: VendorScalarWhereWithAggregatesInput | VendorScalarWhereWithAggregatesInput[]
+    OR?: VendorScalarWhereWithAggregatesInput[]
+    NOT?: VendorScalarWhereWithAggregatesInput | VendorScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Vendor"> | string
+    name?: StringWithAggregatesFilter<"Vendor"> | string
+    doc?: StringWithAggregatesFilter<"Vendor"> | string
+    defaultBankAccountId?: StringNullableWithAggregatesFilter<"Vendor"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"Vendor"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Vendor"> | Date | string
   }
 
   export type AuditLogWhereInput = {
@@ -6369,6 +9245,8 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     entries?: EntryCreateNestedManyWithoutTitleInput
+    vendor?: VendorCreateNestedOneWithoutTitlesInput
+    importBatch?: ImportBatchCreateNestedOneWithoutTitlesInput
   }
 
   export type TitleUncheckedCreateInput = {
@@ -6385,6 +9263,8 @@ export namespace Prisma {
     paidOffDate?: Date | string | null
     origin: $Enums.TitleOrigin
     dedupeKey: string
+    vendorId?: string | null
+    importBatchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     entries?: EntryUncheckedCreateNestedManyWithoutTitleInput
@@ -6407,6 +9287,8 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     entries?: EntryUpdateManyWithoutTitleNestedInput
+    vendor?: VendorUpdateOneWithoutTitlesNestedInput
+    importBatch?: ImportBatchUpdateOneWithoutTitlesNestedInput
   }
 
   export type TitleUncheckedUpdateInput = {
@@ -6423,6 +9305,8 @@ export namespace Prisma {
     paidOffDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     origin?: EnumTitleOriginFieldUpdateOperationsInput | $Enums.TitleOrigin
     dedupeKey?: StringFieldUpdateOperationsInput | string
+    vendorId?: NullableStringFieldUpdateOperationsInput | string | null
+    importBatchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     entries?: EntryUncheckedUpdateManyWithoutTitleNestedInput
@@ -6442,6 +9326,8 @@ export namespace Prisma {
     paidOffDate?: Date | string | null
     origin: $Enums.TitleOrigin
     dedupeKey: string
+    vendorId?: string | null
+    importBatchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -6478,8 +9364,84 @@ export namespace Prisma {
     paidOffDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     origin?: EnumTitleOriginFieldUpdateOperationsInput | $Enums.TitleOrigin
     dedupeKey?: StringFieldUpdateOperationsInput | string
+    vendorId?: NullableStringFieldUpdateOperationsInput | string | null
+    importBatchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ImportBatchCreateInput = {
+    id?: string
+    createdAt?: Date | string
+    fileName: string
+    note?: string | null
+    statsCreated?: number
+    statsUpdated?: number
+    statsSkipped?: number
+    titles?: TitleCreateNestedManyWithoutImportBatchInput
+  }
+
+  export type ImportBatchUncheckedCreateInput = {
+    id?: string
+    createdAt?: Date | string
+    fileName: string
+    note?: string | null
+    statsCreated?: number
+    statsUpdated?: number
+    statsSkipped?: number
+    titles?: TitleUncheckedCreateNestedManyWithoutImportBatchInput
+  }
+
+  export type ImportBatchUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    statsCreated?: IntFieldUpdateOperationsInput | number
+    statsUpdated?: IntFieldUpdateOperationsInput | number
+    statsSkipped?: IntFieldUpdateOperationsInput | number
+    titles?: TitleUpdateManyWithoutImportBatchNestedInput
+  }
+
+  export type ImportBatchUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    statsCreated?: IntFieldUpdateOperationsInput | number
+    statsUpdated?: IntFieldUpdateOperationsInput | number
+    statsSkipped?: IntFieldUpdateOperationsInput | number
+    titles?: TitleUncheckedUpdateManyWithoutImportBatchNestedInput
+  }
+
+  export type ImportBatchCreateManyInput = {
+    id?: string
+    createdAt?: Date | string
+    fileName: string
+    note?: string | null
+    statsCreated?: number
+    statsUpdated?: number
+    statsSkipped?: number
+  }
+
+  export type ImportBatchUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    statsCreated?: IntFieldUpdateOperationsInput | number
+    statsUpdated?: IntFieldUpdateOperationsInput | number
+    statsSkipped?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type ImportBatchUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    statsCreated?: IntFieldUpdateOperationsInput | number
+    statsUpdated?: IntFieldUpdateOperationsInput | number
+    statsSkipped?: IntFieldUpdateOperationsInput | number
   }
 
   export type EntryCreateInput = {
@@ -6496,7 +9458,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     title: TitleCreateNestedOneWithoutEntriesInput
-    bankAccount?: BankAccountCreateNestedOneWithoutEntriesInput
+    bankAccount: BankAccountCreateNestedOneWithoutEntriesInput
   }
 
   export type EntryUncheckedCreateInput = {
@@ -6505,7 +9467,7 @@ export namespace Prisma {
     dateEffective: Date | string
     amount: number
     paymentMethod: $Enums.PaymentMethod
-    bankAccountId?: string | null
+    bankAccountId: string
     bankAccountLabelSnapshot?: string | null
     interest?: number
     fine?: number
@@ -6530,7 +9492,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     title?: TitleUpdateOneRequiredWithoutEntriesNestedInput
-    bankAccount?: BankAccountUpdateOneWithoutEntriesNestedInput
+    bankAccount?: BankAccountUpdateOneRequiredWithoutEntriesNestedInput
   }
 
   export type EntryUncheckedUpdateInput = {
@@ -6539,7 +9501,7 @@ export namespace Prisma {
     dateEffective?: DateTimeFieldUpdateOperationsInput | Date | string
     amount?: FloatFieldUpdateOperationsInput | number
     paymentMethod?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-    bankAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountId?: StringFieldUpdateOperationsInput | string
     bankAccountLabelSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     interest?: FloatFieldUpdateOperationsInput | number
     fine?: FloatFieldUpdateOperationsInput | number
@@ -6556,7 +9518,7 @@ export namespace Prisma {
     dateEffective: Date | string
     amount: number
     paymentMethod: $Enums.PaymentMethod
-    bankAccountId?: string | null
+    bankAccountId: string
     bankAccountLabelSnapshot?: string | null
     interest?: number
     fine?: number
@@ -6588,7 +9550,7 @@ export namespace Prisma {
     dateEffective?: DateTimeFieldUpdateOperationsInput | Date | string
     amount?: FloatFieldUpdateOperationsInput | number
     paymentMethod?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-    bankAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountId?: StringFieldUpdateOperationsInput | string
     bankAccountLabelSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     interest?: FloatFieldUpdateOperationsInput | number
     fine?: FloatFieldUpdateOperationsInput | number
@@ -6602,42 +9564,61 @@ export namespace Prisma {
   export type BankAccountCreateInput = {
     id?: string
     name: string
+    agency?: string | null
+    accountNumber?: string | null
+    initialBalance?: number
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     entries?: EntryCreateNestedManyWithoutBankAccountInput
+    vendors?: VendorCreateNestedManyWithoutDefaultBankAccountInput
   }
 
   export type BankAccountUncheckedCreateInput = {
     id?: string
     name: string
+    agency?: string | null
+    accountNumber?: string | null
+    initialBalance?: number
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     entries?: EntryUncheckedCreateNestedManyWithoutBankAccountInput
+    vendors?: VendorUncheckedCreateNestedManyWithoutDefaultBankAccountInput
   }
 
   export type BankAccountUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    agency?: NullableStringFieldUpdateOperationsInput | string | null
+    accountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    initialBalance?: FloatFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     entries?: EntryUpdateManyWithoutBankAccountNestedInput
+    vendors?: VendorUpdateManyWithoutDefaultBankAccountNestedInput
   }
 
   export type BankAccountUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    agency?: NullableStringFieldUpdateOperationsInput | string | null
+    accountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    initialBalance?: FloatFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     entries?: EntryUncheckedUpdateManyWithoutBankAccountNestedInput
+    vendors?: VendorUncheckedUpdateManyWithoutDefaultBankAccountNestedInput
   }
 
   export type BankAccountCreateManyInput = {
     id?: string
     name: string
+    agency?: string | null
+    accountNumber?: string | null
+    initialBalance?: number
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -6646,6 +9627,9 @@ export namespace Prisma {
   export type BankAccountUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    agency?: NullableStringFieldUpdateOperationsInput | string | null
+    accountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    initialBalance?: FloatFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -6654,7 +9638,76 @@ export namespace Prisma {
   export type BankAccountUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    agency?: NullableStringFieldUpdateOperationsInput | string | null
+    accountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    initialBalance?: FloatFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VendorCreateInput = {
+    id?: string
+    name: string
+    doc: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    titles?: TitleCreateNestedManyWithoutVendorInput
+    defaultBankAccount?: BankAccountCreateNestedOneWithoutVendorsInput
+  }
+
+  export type VendorUncheckedCreateInput = {
+    id?: string
+    name: string
+    doc: string
+    defaultBankAccountId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    titles?: TitleUncheckedCreateNestedManyWithoutVendorInput
+  }
+
+  export type VendorUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    doc?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    titles?: TitleUpdateManyWithoutVendorNestedInput
+    defaultBankAccount?: BankAccountUpdateOneWithoutVendorsNestedInput
+  }
+
+  export type VendorUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    doc?: StringFieldUpdateOperationsInput | string
+    defaultBankAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    titles?: TitleUncheckedUpdateManyWithoutVendorNestedInput
+  }
+
+  export type VendorCreateManyInput = {
+    id?: string
+    name: string
+    doc: string
+    defaultBankAccountId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VendorUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    doc?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VendorUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    doc?: StringFieldUpdateOperationsInput | string
+    defaultBankAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -6817,6 +9870,16 @@ export namespace Prisma {
     none?: EntryWhereInput
   }
 
+  export type VendorNullableScalarRelationFilter = {
+    is?: VendorWhereInput | null
+    isNot?: VendorWhereInput | null
+  }
+
+  export type ImportBatchNullableScalarRelationFilter = {
+    is?: ImportBatchWhereInput | null
+    isNot?: ImportBatchWhereInput | null
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -6840,6 +9903,8 @@ export namespace Prisma {
     paidOffDate?: SortOrder
     origin?: SortOrder
     dedupeKey?: SortOrder
+    vendorId?: SortOrder
+    importBatchId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -6862,6 +9927,8 @@ export namespace Prisma {
     paidOffDate?: SortOrder
     origin?: SortOrder
     dedupeKey?: SortOrder
+    vendorId?: SortOrder
+    importBatchId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -6880,6 +9947,8 @@ export namespace Prisma {
     paidOffDate?: SortOrder
     origin?: SortOrder
     dedupeKey?: SortOrder
+    vendorId?: SortOrder
+    importBatchId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -6996,6 +10065,85 @@ export namespace Prisma {
     _max?: NestedEnumTitleOriginFilter<$PrismaModel>
   }
 
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[]
+    notIn?: number[]
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
+  export type TitleListRelationFilter = {
+    every?: TitleWhereInput
+    some?: TitleWhereInput
+    none?: TitleWhereInput
+  }
+
+  export type TitleOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ImportBatchCountOrderByAggregateInput = {
+    id?: SortOrder
+    createdAt?: SortOrder
+    fileName?: SortOrder
+    note?: SortOrder
+    statsCreated?: SortOrder
+    statsUpdated?: SortOrder
+    statsSkipped?: SortOrder
+  }
+
+  export type ImportBatchAvgOrderByAggregateInput = {
+    statsCreated?: SortOrder
+    statsUpdated?: SortOrder
+    statsSkipped?: SortOrder
+  }
+
+  export type ImportBatchMaxOrderByAggregateInput = {
+    id?: SortOrder
+    createdAt?: SortOrder
+    fileName?: SortOrder
+    note?: SortOrder
+    statsCreated?: SortOrder
+    statsUpdated?: SortOrder
+    statsSkipped?: SortOrder
+  }
+
+  export type ImportBatchMinOrderByAggregateInput = {
+    id?: SortOrder
+    createdAt?: SortOrder
+    fileName?: SortOrder
+    note?: SortOrder
+    statsCreated?: SortOrder
+    statsUpdated?: SortOrder
+    statsSkipped?: SortOrder
+  }
+
+  export type ImportBatchSumOrderByAggregateInput = {
+    statsCreated?: SortOrder
+    statsUpdated?: SortOrder
+    statsSkipped?: SortOrder
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[]
+    notIn?: number[]
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
   export type EnumPaymentMethodFilter<$PrismaModel = never> = {
     equals?: $Enums.PaymentMethod | EnumPaymentMethodFieldRefInput<$PrismaModel>
     in?: $Enums.PaymentMethod[]
@@ -7015,9 +10163,9 @@ export namespace Prisma {
     isNot?: TitleWhereInput
   }
 
-  export type BankAccountNullableScalarRelationFilter = {
-    is?: BankAccountWhereInput | null
-    isNot?: BankAccountWhereInput | null
+  export type BankAccountScalarRelationFilter = {
+    is?: BankAccountWhereInput
+    isNot?: BankAccountWhereInput
   }
 
   export type EntryCountOrderByAggregateInput = {
@@ -7110,17 +10258,37 @@ export namespace Prisma {
     not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
+  export type VendorListRelationFilter = {
+    every?: VendorWhereInput
+    some?: VendorWhereInput
+    none?: VendorWhereInput
+  }
+
+  export type VendorOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type BankAccountCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
+    agency?: SortOrder
+    accountNumber?: SortOrder
+    initialBalance?: SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
+  export type BankAccountAvgOrderByAggregateInput = {
+    initialBalance?: SortOrder
+  }
+
   export type BankAccountMaxOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
+    agency?: SortOrder
+    accountNumber?: SortOrder
+    initialBalance?: SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -7129,9 +10297,16 @@ export namespace Prisma {
   export type BankAccountMinOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
+    agency?: SortOrder
+    accountNumber?: SortOrder
+    initialBalance?: SortOrder
     isActive?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type BankAccountSumOrderByAggregateInput = {
+    initialBalance?: SortOrder
   }
 
   export type BoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -7140,6 +10315,43 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedBoolFilter<$PrismaModel>
     _max?: NestedBoolFilter<$PrismaModel>
+  }
+
+  export type BankAccountNullableScalarRelationFilter = {
+    is?: BankAccountWhereInput | null
+    isNot?: BankAccountWhereInput | null
+  }
+
+  export type VendorDocNameCompoundUniqueInput = {
+    doc: string
+    name: string
+  }
+
+  export type VendorCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    doc?: SortOrder
+    defaultBankAccountId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type VendorMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    doc?: SortOrder
+    defaultBankAccountId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type VendorMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    doc?: SortOrder
+    defaultBankAccountId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type EnumAuditEntityTypeFilter<$PrismaModel = never> = {
@@ -7194,6 +10406,18 @@ export namespace Prisma {
     connectOrCreate?: EntryCreateOrConnectWithoutTitleInput | EntryCreateOrConnectWithoutTitleInput[]
     createMany?: EntryCreateManyTitleInputEnvelope
     connect?: EntryWhereUniqueInput | EntryWhereUniqueInput[]
+  }
+
+  export type VendorCreateNestedOneWithoutTitlesInput = {
+    create?: XOR<VendorCreateWithoutTitlesInput, VendorUncheckedCreateWithoutTitlesInput>
+    connectOrCreate?: VendorCreateOrConnectWithoutTitlesInput
+    connect?: VendorWhereUniqueInput
+  }
+
+  export type ImportBatchCreateNestedOneWithoutTitlesInput = {
+    create?: XOR<ImportBatchCreateWithoutTitlesInput, ImportBatchUncheckedCreateWithoutTitlesInput>
+    connectOrCreate?: ImportBatchCreateOrConnectWithoutTitlesInput
+    connect?: ImportBatchWhereUniqueInput
   }
 
   export type EntryUncheckedCreateNestedManyWithoutTitleInput = {
@@ -7253,6 +10477,26 @@ export namespace Prisma {
     deleteMany?: EntryScalarWhereInput | EntryScalarWhereInput[]
   }
 
+  export type VendorUpdateOneWithoutTitlesNestedInput = {
+    create?: XOR<VendorCreateWithoutTitlesInput, VendorUncheckedCreateWithoutTitlesInput>
+    connectOrCreate?: VendorCreateOrConnectWithoutTitlesInput
+    upsert?: VendorUpsertWithoutTitlesInput
+    disconnect?: VendorWhereInput | boolean
+    delete?: VendorWhereInput | boolean
+    connect?: VendorWhereUniqueInput
+    update?: XOR<XOR<VendorUpdateToOneWithWhereWithoutTitlesInput, VendorUpdateWithoutTitlesInput>, VendorUncheckedUpdateWithoutTitlesInput>
+  }
+
+  export type ImportBatchUpdateOneWithoutTitlesNestedInput = {
+    create?: XOR<ImportBatchCreateWithoutTitlesInput, ImportBatchUncheckedCreateWithoutTitlesInput>
+    connectOrCreate?: ImportBatchCreateOrConnectWithoutTitlesInput
+    upsert?: ImportBatchUpsertWithoutTitlesInput
+    disconnect?: ImportBatchWhereInput | boolean
+    delete?: ImportBatchWhereInput | boolean
+    connect?: ImportBatchWhereUniqueInput
+    update?: XOR<XOR<ImportBatchUpdateToOneWithWhereWithoutTitlesInput, ImportBatchUpdateWithoutTitlesInput>, ImportBatchUncheckedUpdateWithoutTitlesInput>
+  }
+
   export type EntryUncheckedUpdateManyWithoutTitleNestedInput = {
     create?: XOR<EntryCreateWithoutTitleInput, EntryUncheckedCreateWithoutTitleInput> | EntryCreateWithoutTitleInput[] | EntryUncheckedCreateWithoutTitleInput[]
     connectOrCreate?: EntryCreateOrConnectWithoutTitleInput | EntryCreateOrConnectWithoutTitleInput[]
@@ -7265,6 +10509,56 @@ export namespace Prisma {
     update?: EntryUpdateWithWhereUniqueWithoutTitleInput | EntryUpdateWithWhereUniqueWithoutTitleInput[]
     updateMany?: EntryUpdateManyWithWhereWithoutTitleInput | EntryUpdateManyWithWhereWithoutTitleInput[]
     deleteMany?: EntryScalarWhereInput | EntryScalarWhereInput[]
+  }
+
+  export type TitleCreateNestedManyWithoutImportBatchInput = {
+    create?: XOR<TitleCreateWithoutImportBatchInput, TitleUncheckedCreateWithoutImportBatchInput> | TitleCreateWithoutImportBatchInput[] | TitleUncheckedCreateWithoutImportBatchInput[]
+    connectOrCreate?: TitleCreateOrConnectWithoutImportBatchInput | TitleCreateOrConnectWithoutImportBatchInput[]
+    createMany?: TitleCreateManyImportBatchInputEnvelope
+    connect?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+  }
+
+  export type TitleUncheckedCreateNestedManyWithoutImportBatchInput = {
+    create?: XOR<TitleCreateWithoutImportBatchInput, TitleUncheckedCreateWithoutImportBatchInput> | TitleCreateWithoutImportBatchInput[] | TitleUncheckedCreateWithoutImportBatchInput[]
+    connectOrCreate?: TitleCreateOrConnectWithoutImportBatchInput | TitleCreateOrConnectWithoutImportBatchInput[]
+    createMany?: TitleCreateManyImportBatchInputEnvelope
+    connect?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type TitleUpdateManyWithoutImportBatchNestedInput = {
+    create?: XOR<TitleCreateWithoutImportBatchInput, TitleUncheckedCreateWithoutImportBatchInput> | TitleCreateWithoutImportBatchInput[] | TitleUncheckedCreateWithoutImportBatchInput[]
+    connectOrCreate?: TitleCreateOrConnectWithoutImportBatchInput | TitleCreateOrConnectWithoutImportBatchInput[]
+    upsert?: TitleUpsertWithWhereUniqueWithoutImportBatchInput | TitleUpsertWithWhereUniqueWithoutImportBatchInput[]
+    createMany?: TitleCreateManyImportBatchInputEnvelope
+    set?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    disconnect?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    delete?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    connect?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    update?: TitleUpdateWithWhereUniqueWithoutImportBatchInput | TitleUpdateWithWhereUniqueWithoutImportBatchInput[]
+    updateMany?: TitleUpdateManyWithWhereWithoutImportBatchInput | TitleUpdateManyWithWhereWithoutImportBatchInput[]
+    deleteMany?: TitleScalarWhereInput | TitleScalarWhereInput[]
+  }
+
+  export type TitleUncheckedUpdateManyWithoutImportBatchNestedInput = {
+    create?: XOR<TitleCreateWithoutImportBatchInput, TitleUncheckedCreateWithoutImportBatchInput> | TitleCreateWithoutImportBatchInput[] | TitleUncheckedCreateWithoutImportBatchInput[]
+    connectOrCreate?: TitleCreateOrConnectWithoutImportBatchInput | TitleCreateOrConnectWithoutImportBatchInput[]
+    upsert?: TitleUpsertWithWhereUniqueWithoutImportBatchInput | TitleUpsertWithWhereUniqueWithoutImportBatchInput[]
+    createMany?: TitleCreateManyImportBatchInputEnvelope
+    set?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    disconnect?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    delete?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    connect?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    update?: TitleUpdateWithWhereUniqueWithoutImportBatchInput | TitleUpdateWithWhereUniqueWithoutImportBatchInput[]
+    updateMany?: TitleUpdateManyWithWhereWithoutImportBatchInput | TitleUpdateManyWithWhereWithoutImportBatchInput[]
+    deleteMany?: TitleScalarWhereInput | TitleScalarWhereInput[]
   }
 
   export type TitleCreateNestedOneWithoutEntriesInput = {
@@ -7295,12 +10589,10 @@ export namespace Prisma {
     update?: XOR<XOR<TitleUpdateToOneWithWhereWithoutEntriesInput, TitleUpdateWithoutEntriesInput>, TitleUncheckedUpdateWithoutEntriesInput>
   }
 
-  export type BankAccountUpdateOneWithoutEntriesNestedInput = {
+  export type BankAccountUpdateOneRequiredWithoutEntriesNestedInput = {
     create?: XOR<BankAccountCreateWithoutEntriesInput, BankAccountUncheckedCreateWithoutEntriesInput>
     connectOrCreate?: BankAccountCreateOrConnectWithoutEntriesInput
     upsert?: BankAccountUpsertWithoutEntriesInput
-    disconnect?: BankAccountWhereInput | boolean
-    delete?: BankAccountWhereInput | boolean
     connect?: BankAccountWhereUniqueInput
     update?: XOR<XOR<BankAccountUpdateToOneWithWhereWithoutEntriesInput, BankAccountUpdateWithoutEntriesInput>, BankAccountUncheckedUpdateWithoutEntriesInput>
   }
@@ -7312,11 +10604,25 @@ export namespace Prisma {
     connect?: EntryWhereUniqueInput | EntryWhereUniqueInput[]
   }
 
+  export type VendorCreateNestedManyWithoutDefaultBankAccountInput = {
+    create?: XOR<VendorCreateWithoutDefaultBankAccountInput, VendorUncheckedCreateWithoutDefaultBankAccountInput> | VendorCreateWithoutDefaultBankAccountInput[] | VendorUncheckedCreateWithoutDefaultBankAccountInput[]
+    connectOrCreate?: VendorCreateOrConnectWithoutDefaultBankAccountInput | VendorCreateOrConnectWithoutDefaultBankAccountInput[]
+    createMany?: VendorCreateManyDefaultBankAccountInputEnvelope
+    connect?: VendorWhereUniqueInput | VendorWhereUniqueInput[]
+  }
+
   export type EntryUncheckedCreateNestedManyWithoutBankAccountInput = {
     create?: XOR<EntryCreateWithoutBankAccountInput, EntryUncheckedCreateWithoutBankAccountInput> | EntryCreateWithoutBankAccountInput[] | EntryUncheckedCreateWithoutBankAccountInput[]
     connectOrCreate?: EntryCreateOrConnectWithoutBankAccountInput | EntryCreateOrConnectWithoutBankAccountInput[]
     createMany?: EntryCreateManyBankAccountInputEnvelope
     connect?: EntryWhereUniqueInput | EntryWhereUniqueInput[]
+  }
+
+  export type VendorUncheckedCreateNestedManyWithoutDefaultBankAccountInput = {
+    create?: XOR<VendorCreateWithoutDefaultBankAccountInput, VendorUncheckedCreateWithoutDefaultBankAccountInput> | VendorCreateWithoutDefaultBankAccountInput[] | VendorUncheckedCreateWithoutDefaultBankAccountInput[]
+    connectOrCreate?: VendorCreateOrConnectWithoutDefaultBankAccountInput | VendorCreateOrConnectWithoutDefaultBankAccountInput[]
+    createMany?: VendorCreateManyDefaultBankAccountInputEnvelope
+    connect?: VendorWhereUniqueInput | VendorWhereUniqueInput[]
   }
 
   export type BoolFieldUpdateOperationsInput = {
@@ -7337,6 +10643,20 @@ export namespace Prisma {
     deleteMany?: EntryScalarWhereInput | EntryScalarWhereInput[]
   }
 
+  export type VendorUpdateManyWithoutDefaultBankAccountNestedInput = {
+    create?: XOR<VendorCreateWithoutDefaultBankAccountInput, VendorUncheckedCreateWithoutDefaultBankAccountInput> | VendorCreateWithoutDefaultBankAccountInput[] | VendorUncheckedCreateWithoutDefaultBankAccountInput[]
+    connectOrCreate?: VendorCreateOrConnectWithoutDefaultBankAccountInput | VendorCreateOrConnectWithoutDefaultBankAccountInput[]
+    upsert?: VendorUpsertWithWhereUniqueWithoutDefaultBankAccountInput | VendorUpsertWithWhereUniqueWithoutDefaultBankAccountInput[]
+    createMany?: VendorCreateManyDefaultBankAccountInputEnvelope
+    set?: VendorWhereUniqueInput | VendorWhereUniqueInput[]
+    disconnect?: VendorWhereUniqueInput | VendorWhereUniqueInput[]
+    delete?: VendorWhereUniqueInput | VendorWhereUniqueInput[]
+    connect?: VendorWhereUniqueInput | VendorWhereUniqueInput[]
+    update?: VendorUpdateWithWhereUniqueWithoutDefaultBankAccountInput | VendorUpdateWithWhereUniqueWithoutDefaultBankAccountInput[]
+    updateMany?: VendorUpdateManyWithWhereWithoutDefaultBankAccountInput | VendorUpdateManyWithWhereWithoutDefaultBankAccountInput[]
+    deleteMany?: VendorScalarWhereInput | VendorScalarWhereInput[]
+  }
+
   export type EntryUncheckedUpdateManyWithoutBankAccountNestedInput = {
     create?: XOR<EntryCreateWithoutBankAccountInput, EntryUncheckedCreateWithoutBankAccountInput> | EntryCreateWithoutBankAccountInput[] | EntryUncheckedCreateWithoutBankAccountInput[]
     connectOrCreate?: EntryCreateOrConnectWithoutBankAccountInput | EntryCreateOrConnectWithoutBankAccountInput[]
@@ -7349,6 +10669,78 @@ export namespace Prisma {
     update?: EntryUpdateWithWhereUniqueWithoutBankAccountInput | EntryUpdateWithWhereUniqueWithoutBankAccountInput[]
     updateMany?: EntryUpdateManyWithWhereWithoutBankAccountInput | EntryUpdateManyWithWhereWithoutBankAccountInput[]
     deleteMany?: EntryScalarWhereInput | EntryScalarWhereInput[]
+  }
+
+  export type VendorUncheckedUpdateManyWithoutDefaultBankAccountNestedInput = {
+    create?: XOR<VendorCreateWithoutDefaultBankAccountInput, VendorUncheckedCreateWithoutDefaultBankAccountInput> | VendorCreateWithoutDefaultBankAccountInput[] | VendorUncheckedCreateWithoutDefaultBankAccountInput[]
+    connectOrCreate?: VendorCreateOrConnectWithoutDefaultBankAccountInput | VendorCreateOrConnectWithoutDefaultBankAccountInput[]
+    upsert?: VendorUpsertWithWhereUniqueWithoutDefaultBankAccountInput | VendorUpsertWithWhereUniqueWithoutDefaultBankAccountInput[]
+    createMany?: VendorCreateManyDefaultBankAccountInputEnvelope
+    set?: VendorWhereUniqueInput | VendorWhereUniqueInput[]
+    disconnect?: VendorWhereUniqueInput | VendorWhereUniqueInput[]
+    delete?: VendorWhereUniqueInput | VendorWhereUniqueInput[]
+    connect?: VendorWhereUniqueInput | VendorWhereUniqueInput[]
+    update?: VendorUpdateWithWhereUniqueWithoutDefaultBankAccountInput | VendorUpdateWithWhereUniqueWithoutDefaultBankAccountInput[]
+    updateMany?: VendorUpdateManyWithWhereWithoutDefaultBankAccountInput | VendorUpdateManyWithWhereWithoutDefaultBankAccountInput[]
+    deleteMany?: VendorScalarWhereInput | VendorScalarWhereInput[]
+  }
+
+  export type TitleCreateNestedManyWithoutVendorInput = {
+    create?: XOR<TitleCreateWithoutVendorInput, TitleUncheckedCreateWithoutVendorInput> | TitleCreateWithoutVendorInput[] | TitleUncheckedCreateWithoutVendorInput[]
+    connectOrCreate?: TitleCreateOrConnectWithoutVendorInput | TitleCreateOrConnectWithoutVendorInput[]
+    createMany?: TitleCreateManyVendorInputEnvelope
+    connect?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+  }
+
+  export type BankAccountCreateNestedOneWithoutVendorsInput = {
+    create?: XOR<BankAccountCreateWithoutVendorsInput, BankAccountUncheckedCreateWithoutVendorsInput>
+    connectOrCreate?: BankAccountCreateOrConnectWithoutVendorsInput
+    connect?: BankAccountWhereUniqueInput
+  }
+
+  export type TitleUncheckedCreateNestedManyWithoutVendorInput = {
+    create?: XOR<TitleCreateWithoutVendorInput, TitleUncheckedCreateWithoutVendorInput> | TitleCreateWithoutVendorInput[] | TitleUncheckedCreateWithoutVendorInput[]
+    connectOrCreate?: TitleCreateOrConnectWithoutVendorInput | TitleCreateOrConnectWithoutVendorInput[]
+    createMany?: TitleCreateManyVendorInputEnvelope
+    connect?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+  }
+
+  export type TitleUpdateManyWithoutVendorNestedInput = {
+    create?: XOR<TitleCreateWithoutVendorInput, TitleUncheckedCreateWithoutVendorInput> | TitleCreateWithoutVendorInput[] | TitleUncheckedCreateWithoutVendorInput[]
+    connectOrCreate?: TitleCreateOrConnectWithoutVendorInput | TitleCreateOrConnectWithoutVendorInput[]
+    upsert?: TitleUpsertWithWhereUniqueWithoutVendorInput | TitleUpsertWithWhereUniqueWithoutVendorInput[]
+    createMany?: TitleCreateManyVendorInputEnvelope
+    set?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    disconnect?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    delete?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    connect?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    update?: TitleUpdateWithWhereUniqueWithoutVendorInput | TitleUpdateWithWhereUniqueWithoutVendorInput[]
+    updateMany?: TitleUpdateManyWithWhereWithoutVendorInput | TitleUpdateManyWithWhereWithoutVendorInput[]
+    deleteMany?: TitleScalarWhereInput | TitleScalarWhereInput[]
+  }
+
+  export type BankAccountUpdateOneWithoutVendorsNestedInput = {
+    create?: XOR<BankAccountCreateWithoutVendorsInput, BankAccountUncheckedCreateWithoutVendorsInput>
+    connectOrCreate?: BankAccountCreateOrConnectWithoutVendorsInput
+    upsert?: BankAccountUpsertWithoutVendorsInput
+    disconnect?: BankAccountWhereInput | boolean
+    delete?: BankAccountWhereInput | boolean
+    connect?: BankAccountWhereUniqueInput
+    update?: XOR<XOR<BankAccountUpdateToOneWithWhereWithoutVendorsInput, BankAccountUpdateWithoutVendorsInput>, BankAccountUncheckedUpdateWithoutVendorsInput>
+  }
+
+  export type TitleUncheckedUpdateManyWithoutVendorNestedInput = {
+    create?: XOR<TitleCreateWithoutVendorInput, TitleUncheckedCreateWithoutVendorInput> | TitleCreateWithoutVendorInput[] | TitleUncheckedCreateWithoutVendorInput[]
+    connectOrCreate?: TitleCreateOrConnectWithoutVendorInput | TitleCreateOrConnectWithoutVendorInput[]
+    upsert?: TitleUpsertWithWhereUniqueWithoutVendorInput | TitleUpsertWithWhereUniqueWithoutVendorInput[]
+    createMany?: TitleCreateManyVendorInputEnvelope
+    set?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    disconnect?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    delete?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    connect?: TitleWhereUniqueInput | TitleWhereUniqueInput[]
+    update?: TitleUpdateWithWhereUniqueWithoutVendorInput | TitleUpdateWithWhereUniqueWithoutVendorInput[]
+    updateMany?: TitleUpdateManyWithWhereWithoutVendorInput | TitleUpdateManyWithWhereWithoutVendorInput[]
+    deleteMany?: TitleScalarWhereInput | TitleScalarWhereInput[]
   }
 
   export type EnumAuditEntityTypeFieldUpdateOperationsInput = {
@@ -7567,6 +10959,22 @@ export namespace Prisma {
     _max?: NestedEnumTitleOriginFilter<$PrismaModel>
   }
 
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[]
+    notIn?: number[]
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
   export type NestedEnumPaymentMethodFilter<$PrismaModel = never> = {
     equals?: $Enums.PaymentMethod | EnumPaymentMethodFieldRefInput<$PrismaModel>
     in?: $Enums.PaymentMethod[]
@@ -7644,7 +11052,7 @@ export namespace Prisma {
     status?: $Enums.EntryStatus
     createdAt?: Date | string
     updatedAt?: Date | string
-    bankAccount?: BankAccountCreateNestedOneWithoutEntriesInput
+    bankAccount: BankAccountCreateNestedOneWithoutEntriesInput
   }
 
   export type EntryUncheckedCreateWithoutTitleInput = {
@@ -7652,7 +11060,7 @@ export namespace Prisma {
     dateEffective: Date | string
     amount: number
     paymentMethod: $Enums.PaymentMethod
-    bankAccountId?: string | null
+    bankAccountId: string
     bankAccountLabelSnapshot?: string | null
     interest?: number
     fine?: number
@@ -7670,6 +11078,54 @@ export namespace Prisma {
 
   export type EntryCreateManyTitleInputEnvelope = {
     data: EntryCreateManyTitleInput | EntryCreateManyTitleInput[]
+  }
+
+  export type VendorCreateWithoutTitlesInput = {
+    id?: string
+    name: string
+    doc: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    defaultBankAccount?: BankAccountCreateNestedOneWithoutVendorsInput
+  }
+
+  export type VendorUncheckedCreateWithoutTitlesInput = {
+    id?: string
+    name: string
+    doc: string
+    defaultBankAccountId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VendorCreateOrConnectWithoutTitlesInput = {
+    where: VendorWhereUniqueInput
+    create: XOR<VendorCreateWithoutTitlesInput, VendorUncheckedCreateWithoutTitlesInput>
+  }
+
+  export type ImportBatchCreateWithoutTitlesInput = {
+    id?: string
+    createdAt?: Date | string
+    fileName: string
+    note?: string | null
+    statsCreated?: number
+    statsUpdated?: number
+    statsSkipped?: number
+  }
+
+  export type ImportBatchUncheckedCreateWithoutTitlesInput = {
+    id?: string
+    createdAt?: Date | string
+    fileName: string
+    note?: string | null
+    statsCreated?: number
+    statsUpdated?: number
+    statsSkipped?: number
+  }
+
+  export type ImportBatchCreateOrConnectWithoutTitlesInput = {
+    where: ImportBatchWhereUniqueInput
+    create: XOR<ImportBatchCreateWithoutTitlesInput, ImportBatchUncheckedCreateWithoutTitlesInput>
   }
 
   export type EntryUpsertWithWhereUniqueWithoutTitleInput = {
@@ -7697,7 +11153,7 @@ export namespace Prisma {
     dateEffective?: DateTimeFilter<"Entry"> | Date | string
     amount?: FloatFilter<"Entry"> | number
     paymentMethod?: EnumPaymentMethodFilter<"Entry"> | $Enums.PaymentMethod
-    bankAccountId?: StringNullableFilter<"Entry"> | string | null
+    bankAccountId?: StringFilter<"Entry"> | string
     bankAccountLabelSnapshot?: StringNullableFilter<"Entry"> | string | null
     interest?: FloatFilter<"Entry"> | number
     fine?: FloatFilter<"Entry"> | number
@@ -7706,6 +11162,154 @@ export namespace Prisma {
     status?: EnumEntryStatusFilter<"Entry"> | $Enums.EntryStatus
     createdAt?: DateTimeFilter<"Entry"> | Date | string
     updatedAt?: DateTimeFilter<"Entry"> | Date | string
+  }
+
+  export type VendorUpsertWithoutTitlesInput = {
+    update: XOR<VendorUpdateWithoutTitlesInput, VendorUncheckedUpdateWithoutTitlesInput>
+    create: XOR<VendorCreateWithoutTitlesInput, VendorUncheckedCreateWithoutTitlesInput>
+    where?: VendorWhereInput
+  }
+
+  export type VendorUpdateToOneWithWhereWithoutTitlesInput = {
+    where?: VendorWhereInput
+    data: XOR<VendorUpdateWithoutTitlesInput, VendorUncheckedUpdateWithoutTitlesInput>
+  }
+
+  export type VendorUpdateWithoutTitlesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    doc?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    defaultBankAccount?: BankAccountUpdateOneWithoutVendorsNestedInput
+  }
+
+  export type VendorUncheckedUpdateWithoutTitlesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    doc?: StringFieldUpdateOperationsInput | string
+    defaultBankAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ImportBatchUpsertWithoutTitlesInput = {
+    update: XOR<ImportBatchUpdateWithoutTitlesInput, ImportBatchUncheckedUpdateWithoutTitlesInput>
+    create: XOR<ImportBatchCreateWithoutTitlesInput, ImportBatchUncheckedCreateWithoutTitlesInput>
+    where?: ImportBatchWhereInput
+  }
+
+  export type ImportBatchUpdateToOneWithWhereWithoutTitlesInput = {
+    where?: ImportBatchWhereInput
+    data: XOR<ImportBatchUpdateWithoutTitlesInput, ImportBatchUncheckedUpdateWithoutTitlesInput>
+  }
+
+  export type ImportBatchUpdateWithoutTitlesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    statsCreated?: IntFieldUpdateOperationsInput | number
+    statsUpdated?: IntFieldUpdateOperationsInput | number
+    statsSkipped?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type ImportBatchUncheckedUpdateWithoutTitlesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    fileName?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    statsCreated?: IntFieldUpdateOperationsInput | number
+    statsUpdated?: IntFieldUpdateOperationsInput | number
+    statsSkipped?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type TitleCreateWithoutImportBatchInput = {
+    id?: string
+    type: $Enums.TitleType
+    companyName?: string | null
+    personName: string
+    personDoc: string
+    history: string
+    createdDate?: Date | string | null
+    dueDate: Date | string
+    amountOriginal: number
+    status: $Enums.TitleStatus
+    paidOffDate?: Date | string | null
+    origin: $Enums.TitleOrigin
+    dedupeKey: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    entries?: EntryCreateNestedManyWithoutTitleInput
+    vendor?: VendorCreateNestedOneWithoutTitlesInput
+  }
+
+  export type TitleUncheckedCreateWithoutImportBatchInput = {
+    id?: string
+    type: $Enums.TitleType
+    companyName?: string | null
+    personName: string
+    personDoc: string
+    history: string
+    createdDate?: Date | string | null
+    dueDate: Date | string
+    amountOriginal: number
+    status: $Enums.TitleStatus
+    paidOffDate?: Date | string | null
+    origin: $Enums.TitleOrigin
+    dedupeKey: string
+    vendorId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    entries?: EntryUncheckedCreateNestedManyWithoutTitleInput
+  }
+
+  export type TitleCreateOrConnectWithoutImportBatchInput = {
+    where: TitleWhereUniqueInput
+    create: XOR<TitleCreateWithoutImportBatchInput, TitleUncheckedCreateWithoutImportBatchInput>
+  }
+
+  export type TitleCreateManyImportBatchInputEnvelope = {
+    data: TitleCreateManyImportBatchInput | TitleCreateManyImportBatchInput[]
+  }
+
+  export type TitleUpsertWithWhereUniqueWithoutImportBatchInput = {
+    where: TitleWhereUniqueInput
+    update: XOR<TitleUpdateWithoutImportBatchInput, TitleUncheckedUpdateWithoutImportBatchInput>
+    create: XOR<TitleCreateWithoutImportBatchInput, TitleUncheckedCreateWithoutImportBatchInput>
+  }
+
+  export type TitleUpdateWithWhereUniqueWithoutImportBatchInput = {
+    where: TitleWhereUniqueInput
+    data: XOR<TitleUpdateWithoutImportBatchInput, TitleUncheckedUpdateWithoutImportBatchInput>
+  }
+
+  export type TitleUpdateManyWithWhereWithoutImportBatchInput = {
+    where: TitleScalarWhereInput
+    data: XOR<TitleUpdateManyMutationInput, TitleUncheckedUpdateManyWithoutImportBatchInput>
+  }
+
+  export type TitleScalarWhereInput = {
+    AND?: TitleScalarWhereInput | TitleScalarWhereInput[]
+    OR?: TitleScalarWhereInput[]
+    NOT?: TitleScalarWhereInput | TitleScalarWhereInput[]
+    id?: StringFilter<"Title"> | string
+    type?: EnumTitleTypeFilter<"Title"> | $Enums.TitleType
+    companyName?: StringNullableFilter<"Title"> | string | null
+    personName?: StringFilter<"Title"> | string
+    personDoc?: StringFilter<"Title"> | string
+    history?: StringFilter<"Title"> | string
+    createdDate?: DateTimeNullableFilter<"Title"> | Date | string | null
+    dueDate?: DateTimeFilter<"Title"> | Date | string
+    amountOriginal?: FloatFilter<"Title"> | number
+    status?: EnumTitleStatusFilter<"Title"> | $Enums.TitleStatus
+    paidOffDate?: DateTimeNullableFilter<"Title"> | Date | string | null
+    origin?: EnumTitleOriginFilter<"Title"> | $Enums.TitleOrigin
+    dedupeKey?: StringFilter<"Title"> | string
+    vendorId?: StringNullableFilter<"Title"> | string | null
+    importBatchId?: StringNullableFilter<"Title"> | string | null
+    createdAt?: DateTimeFilter<"Title"> | Date | string
+    updatedAt?: DateTimeFilter<"Title"> | Date | string
   }
 
   export type TitleCreateWithoutEntriesInput = {
@@ -7724,6 +11328,8 @@ export namespace Prisma {
     dedupeKey: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    vendor?: VendorCreateNestedOneWithoutTitlesInput
+    importBatch?: ImportBatchCreateNestedOneWithoutTitlesInput
   }
 
   export type TitleUncheckedCreateWithoutEntriesInput = {
@@ -7740,6 +11346,8 @@ export namespace Prisma {
     paidOffDate?: Date | string | null
     origin: $Enums.TitleOrigin
     dedupeKey: string
+    vendorId?: string | null
+    importBatchId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -7752,17 +11360,25 @@ export namespace Prisma {
   export type BankAccountCreateWithoutEntriesInput = {
     id?: string
     name: string
+    agency?: string | null
+    accountNumber?: string | null
+    initialBalance?: number
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    vendors?: VendorCreateNestedManyWithoutDefaultBankAccountInput
   }
 
   export type BankAccountUncheckedCreateWithoutEntriesInput = {
     id?: string
     name: string
+    agency?: string | null
+    accountNumber?: string | null
+    initialBalance?: number
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    vendors?: VendorUncheckedCreateNestedManyWithoutDefaultBankAccountInput
   }
 
   export type BankAccountCreateOrConnectWithoutEntriesInput = {
@@ -7797,6 +11413,8 @@ export namespace Prisma {
     dedupeKey?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    vendor?: VendorUpdateOneWithoutTitlesNestedInput
+    importBatch?: ImportBatchUpdateOneWithoutTitlesNestedInput
   }
 
   export type TitleUncheckedUpdateWithoutEntriesInput = {
@@ -7813,6 +11431,8 @@ export namespace Prisma {
     paidOffDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     origin?: EnumTitleOriginFieldUpdateOperationsInput | $Enums.TitleOrigin
     dedupeKey?: StringFieldUpdateOperationsInput | string
+    vendorId?: NullableStringFieldUpdateOperationsInput | string | null
+    importBatchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -7831,17 +11451,25 @@ export namespace Prisma {
   export type BankAccountUpdateWithoutEntriesInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    agency?: NullableStringFieldUpdateOperationsInput | string | null
+    accountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    initialBalance?: FloatFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    vendors?: VendorUpdateManyWithoutDefaultBankAccountNestedInput
   }
 
   export type BankAccountUncheckedUpdateWithoutEntriesInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    agency?: NullableStringFieldUpdateOperationsInput | string | null
+    accountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    initialBalance?: FloatFieldUpdateOperationsInput | number
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    vendors?: VendorUncheckedUpdateManyWithoutDefaultBankAccountNestedInput
   }
 
   export type EntryCreateWithoutBankAccountInput = {
@@ -7885,6 +11513,33 @@ export namespace Prisma {
     data: EntryCreateManyBankAccountInput | EntryCreateManyBankAccountInput[]
   }
 
+  export type VendorCreateWithoutDefaultBankAccountInput = {
+    id?: string
+    name: string
+    doc: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    titles?: TitleCreateNestedManyWithoutVendorInput
+  }
+
+  export type VendorUncheckedCreateWithoutDefaultBankAccountInput = {
+    id?: string
+    name: string
+    doc: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    titles?: TitleUncheckedCreateNestedManyWithoutVendorInput
+  }
+
+  export type VendorCreateOrConnectWithoutDefaultBankAccountInput = {
+    where: VendorWhereUniqueInput
+    create: XOR<VendorCreateWithoutDefaultBankAccountInput, VendorUncheckedCreateWithoutDefaultBankAccountInput>
+  }
+
+  export type VendorCreateManyDefaultBankAccountInputEnvelope = {
+    data: VendorCreateManyDefaultBankAccountInput | VendorCreateManyDefaultBankAccountInput[]
+  }
+
   export type EntryUpsertWithWhereUniqueWithoutBankAccountInput = {
     where: EntryWhereUniqueInput
     update: XOR<EntryUpdateWithoutBankAccountInput, EntryUncheckedUpdateWithoutBankAccountInput>
@@ -7901,12 +11556,169 @@ export namespace Prisma {
     data: XOR<EntryUpdateManyMutationInput, EntryUncheckedUpdateManyWithoutBankAccountInput>
   }
 
+  export type VendorUpsertWithWhereUniqueWithoutDefaultBankAccountInput = {
+    where: VendorWhereUniqueInput
+    update: XOR<VendorUpdateWithoutDefaultBankAccountInput, VendorUncheckedUpdateWithoutDefaultBankAccountInput>
+    create: XOR<VendorCreateWithoutDefaultBankAccountInput, VendorUncheckedCreateWithoutDefaultBankAccountInput>
+  }
+
+  export type VendorUpdateWithWhereUniqueWithoutDefaultBankAccountInput = {
+    where: VendorWhereUniqueInput
+    data: XOR<VendorUpdateWithoutDefaultBankAccountInput, VendorUncheckedUpdateWithoutDefaultBankAccountInput>
+  }
+
+  export type VendorUpdateManyWithWhereWithoutDefaultBankAccountInput = {
+    where: VendorScalarWhereInput
+    data: XOR<VendorUpdateManyMutationInput, VendorUncheckedUpdateManyWithoutDefaultBankAccountInput>
+  }
+
+  export type VendorScalarWhereInput = {
+    AND?: VendorScalarWhereInput | VendorScalarWhereInput[]
+    OR?: VendorScalarWhereInput[]
+    NOT?: VendorScalarWhereInput | VendorScalarWhereInput[]
+    id?: StringFilter<"Vendor"> | string
+    name?: StringFilter<"Vendor"> | string
+    doc?: StringFilter<"Vendor"> | string
+    defaultBankAccountId?: StringNullableFilter<"Vendor"> | string | null
+    createdAt?: DateTimeFilter<"Vendor"> | Date | string
+    updatedAt?: DateTimeFilter<"Vendor"> | Date | string
+  }
+
+  export type TitleCreateWithoutVendorInput = {
+    id?: string
+    type: $Enums.TitleType
+    companyName?: string | null
+    personName: string
+    personDoc: string
+    history: string
+    createdDate?: Date | string | null
+    dueDate: Date | string
+    amountOriginal: number
+    status: $Enums.TitleStatus
+    paidOffDate?: Date | string | null
+    origin: $Enums.TitleOrigin
+    dedupeKey: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    entries?: EntryCreateNestedManyWithoutTitleInput
+    importBatch?: ImportBatchCreateNestedOneWithoutTitlesInput
+  }
+
+  export type TitleUncheckedCreateWithoutVendorInput = {
+    id?: string
+    type: $Enums.TitleType
+    companyName?: string | null
+    personName: string
+    personDoc: string
+    history: string
+    createdDate?: Date | string | null
+    dueDate: Date | string
+    amountOriginal: number
+    status: $Enums.TitleStatus
+    paidOffDate?: Date | string | null
+    origin: $Enums.TitleOrigin
+    dedupeKey: string
+    importBatchId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    entries?: EntryUncheckedCreateNestedManyWithoutTitleInput
+  }
+
+  export type TitleCreateOrConnectWithoutVendorInput = {
+    where: TitleWhereUniqueInput
+    create: XOR<TitleCreateWithoutVendorInput, TitleUncheckedCreateWithoutVendorInput>
+  }
+
+  export type TitleCreateManyVendorInputEnvelope = {
+    data: TitleCreateManyVendorInput | TitleCreateManyVendorInput[]
+  }
+
+  export type BankAccountCreateWithoutVendorsInput = {
+    id?: string
+    name: string
+    agency?: string | null
+    accountNumber?: string | null
+    initialBalance?: number
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    entries?: EntryCreateNestedManyWithoutBankAccountInput
+  }
+
+  export type BankAccountUncheckedCreateWithoutVendorsInput = {
+    id?: string
+    name: string
+    agency?: string | null
+    accountNumber?: string | null
+    initialBalance?: number
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    entries?: EntryUncheckedCreateNestedManyWithoutBankAccountInput
+  }
+
+  export type BankAccountCreateOrConnectWithoutVendorsInput = {
+    where: BankAccountWhereUniqueInput
+    create: XOR<BankAccountCreateWithoutVendorsInput, BankAccountUncheckedCreateWithoutVendorsInput>
+  }
+
+  export type TitleUpsertWithWhereUniqueWithoutVendorInput = {
+    where: TitleWhereUniqueInput
+    update: XOR<TitleUpdateWithoutVendorInput, TitleUncheckedUpdateWithoutVendorInput>
+    create: XOR<TitleCreateWithoutVendorInput, TitleUncheckedCreateWithoutVendorInput>
+  }
+
+  export type TitleUpdateWithWhereUniqueWithoutVendorInput = {
+    where: TitleWhereUniqueInput
+    data: XOR<TitleUpdateWithoutVendorInput, TitleUncheckedUpdateWithoutVendorInput>
+  }
+
+  export type TitleUpdateManyWithWhereWithoutVendorInput = {
+    where: TitleScalarWhereInput
+    data: XOR<TitleUpdateManyMutationInput, TitleUncheckedUpdateManyWithoutVendorInput>
+  }
+
+  export type BankAccountUpsertWithoutVendorsInput = {
+    update: XOR<BankAccountUpdateWithoutVendorsInput, BankAccountUncheckedUpdateWithoutVendorsInput>
+    create: XOR<BankAccountCreateWithoutVendorsInput, BankAccountUncheckedCreateWithoutVendorsInput>
+    where?: BankAccountWhereInput
+  }
+
+  export type BankAccountUpdateToOneWithWhereWithoutVendorsInput = {
+    where?: BankAccountWhereInput
+    data: XOR<BankAccountUpdateWithoutVendorsInput, BankAccountUncheckedUpdateWithoutVendorsInput>
+  }
+
+  export type BankAccountUpdateWithoutVendorsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    agency?: NullableStringFieldUpdateOperationsInput | string | null
+    accountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    initialBalance?: FloatFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    entries?: EntryUpdateManyWithoutBankAccountNestedInput
+  }
+
+  export type BankAccountUncheckedUpdateWithoutVendorsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    agency?: NullableStringFieldUpdateOperationsInput | string | null
+    accountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    initialBalance?: FloatFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    entries?: EntryUncheckedUpdateManyWithoutBankAccountNestedInput
+  }
+
   export type EntryCreateManyTitleInput = {
     id?: string
     dateEffective: Date | string
     amount: number
     paymentMethod: $Enums.PaymentMethod
-    bankAccountId?: string | null
+    bankAccountId: string
     bankAccountLabelSnapshot?: string | null
     interest?: number
     fine?: number
@@ -7930,7 +11742,7 @@ export namespace Prisma {
     status?: EnumEntryStatusFieldUpdateOperationsInput | $Enums.EntryStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    bankAccount?: BankAccountUpdateOneWithoutEntriesNestedInput
+    bankAccount?: BankAccountUpdateOneRequiredWithoutEntriesNestedInput
   }
 
   export type EntryUncheckedUpdateWithoutTitleInput = {
@@ -7938,7 +11750,7 @@ export namespace Prisma {
     dateEffective?: DateTimeFieldUpdateOperationsInput | Date | string
     amount?: FloatFieldUpdateOperationsInput | number
     paymentMethod?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-    bankAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountId?: StringFieldUpdateOperationsInput | string
     bankAccountLabelSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     interest?: FloatFieldUpdateOperationsInput | number
     fine?: FloatFieldUpdateOperationsInput | number
@@ -7954,13 +11766,91 @@ export namespace Prisma {
     dateEffective?: DateTimeFieldUpdateOperationsInput | Date | string
     amount?: FloatFieldUpdateOperationsInput | number
     paymentMethod?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
-    bankAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountId?: StringFieldUpdateOperationsInput | string
     bankAccountLabelSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     interest?: FloatFieldUpdateOperationsInput | number
     fine?: FloatFieldUpdateOperationsInput | number
     discount?: FloatFieldUpdateOperationsInput | number
     note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumEntryStatusFieldUpdateOperationsInput | $Enums.EntryStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TitleCreateManyImportBatchInput = {
+    id?: string
+    type: $Enums.TitleType
+    companyName?: string | null
+    personName: string
+    personDoc: string
+    history: string
+    createdDate?: Date | string | null
+    dueDate: Date | string
+    amountOriginal: number
+    status: $Enums.TitleStatus
+    paidOffDate?: Date | string | null
+    origin: $Enums.TitleOrigin
+    dedupeKey: string
+    vendorId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type TitleUpdateWithoutImportBatchInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumTitleTypeFieldUpdateOperationsInput | $Enums.TitleType
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    personName?: StringFieldUpdateOperationsInput | string
+    personDoc?: StringFieldUpdateOperationsInput | string
+    history?: StringFieldUpdateOperationsInput | string
+    createdDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    amountOriginal?: FloatFieldUpdateOperationsInput | number
+    status?: EnumTitleStatusFieldUpdateOperationsInput | $Enums.TitleStatus
+    paidOffDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    origin?: EnumTitleOriginFieldUpdateOperationsInput | $Enums.TitleOrigin
+    dedupeKey?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    entries?: EntryUpdateManyWithoutTitleNestedInput
+    vendor?: VendorUpdateOneWithoutTitlesNestedInput
+  }
+
+  export type TitleUncheckedUpdateWithoutImportBatchInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumTitleTypeFieldUpdateOperationsInput | $Enums.TitleType
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    personName?: StringFieldUpdateOperationsInput | string
+    personDoc?: StringFieldUpdateOperationsInput | string
+    history?: StringFieldUpdateOperationsInput | string
+    createdDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    amountOriginal?: FloatFieldUpdateOperationsInput | number
+    status?: EnumTitleStatusFieldUpdateOperationsInput | $Enums.TitleStatus
+    paidOffDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    origin?: EnumTitleOriginFieldUpdateOperationsInput | $Enums.TitleOrigin
+    dedupeKey?: StringFieldUpdateOperationsInput | string
+    vendorId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    entries?: EntryUncheckedUpdateManyWithoutTitleNestedInput
+  }
+
+  export type TitleUncheckedUpdateManyWithoutImportBatchInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumTitleTypeFieldUpdateOperationsInput | $Enums.TitleType
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    personName?: StringFieldUpdateOperationsInput | string
+    personDoc?: StringFieldUpdateOperationsInput | string
+    history?: StringFieldUpdateOperationsInput | string
+    createdDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    amountOriginal?: FloatFieldUpdateOperationsInput | number
+    status?: EnumTitleStatusFieldUpdateOperationsInput | $Enums.TitleStatus
+    paidOffDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    origin?: EnumTitleOriginFieldUpdateOperationsInput | $Enums.TitleOrigin
+    dedupeKey?: StringFieldUpdateOperationsInput | string
+    vendorId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -7977,6 +11867,14 @@ export namespace Prisma {
     discount?: number
     note?: string | null
     status?: $Enums.EntryStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VendorCreateManyDefaultBankAccountInput = {
+    id?: string
+    name: string
+    doc: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -8025,6 +11923,110 @@ export namespace Prisma {
     discount?: FloatFieldUpdateOperationsInput | number
     note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumEntryStatusFieldUpdateOperationsInput | $Enums.EntryStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VendorUpdateWithoutDefaultBankAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    doc?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    titles?: TitleUpdateManyWithoutVendorNestedInput
+  }
+
+  export type VendorUncheckedUpdateWithoutDefaultBankAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    doc?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    titles?: TitleUncheckedUpdateManyWithoutVendorNestedInput
+  }
+
+  export type VendorUncheckedUpdateManyWithoutDefaultBankAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    doc?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TitleCreateManyVendorInput = {
+    id?: string
+    type: $Enums.TitleType
+    companyName?: string | null
+    personName: string
+    personDoc: string
+    history: string
+    createdDate?: Date | string | null
+    dueDate: Date | string
+    amountOriginal: number
+    status: $Enums.TitleStatus
+    paidOffDate?: Date | string | null
+    origin: $Enums.TitleOrigin
+    dedupeKey: string
+    importBatchId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type TitleUpdateWithoutVendorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumTitleTypeFieldUpdateOperationsInput | $Enums.TitleType
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    personName?: StringFieldUpdateOperationsInput | string
+    personDoc?: StringFieldUpdateOperationsInput | string
+    history?: StringFieldUpdateOperationsInput | string
+    createdDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    amountOriginal?: FloatFieldUpdateOperationsInput | number
+    status?: EnumTitleStatusFieldUpdateOperationsInput | $Enums.TitleStatus
+    paidOffDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    origin?: EnumTitleOriginFieldUpdateOperationsInput | $Enums.TitleOrigin
+    dedupeKey?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    entries?: EntryUpdateManyWithoutTitleNestedInput
+    importBatch?: ImportBatchUpdateOneWithoutTitlesNestedInput
+  }
+
+  export type TitleUncheckedUpdateWithoutVendorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumTitleTypeFieldUpdateOperationsInput | $Enums.TitleType
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    personName?: StringFieldUpdateOperationsInput | string
+    personDoc?: StringFieldUpdateOperationsInput | string
+    history?: StringFieldUpdateOperationsInput | string
+    createdDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    amountOriginal?: FloatFieldUpdateOperationsInput | number
+    status?: EnumTitleStatusFieldUpdateOperationsInput | $Enums.TitleStatus
+    paidOffDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    origin?: EnumTitleOriginFieldUpdateOperationsInput | $Enums.TitleOrigin
+    dedupeKey?: StringFieldUpdateOperationsInput | string
+    importBatchId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    entries?: EntryUncheckedUpdateManyWithoutTitleNestedInput
+  }
+
+  export type TitleUncheckedUpdateManyWithoutVendorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumTitleTypeFieldUpdateOperationsInput | $Enums.TitleType
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    personName?: StringFieldUpdateOperationsInput | string
+    personDoc?: StringFieldUpdateOperationsInput | string
+    history?: StringFieldUpdateOperationsInput | string
+    createdDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    amountOriginal?: FloatFieldUpdateOperationsInput | number
+    status?: EnumTitleStatusFieldUpdateOperationsInput | $Enums.TitleStatus
+    paidOffDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    origin?: EnumTitleOriginFieldUpdateOperationsInput | $Enums.TitleOrigin
+    dedupeKey?: StringFieldUpdateOperationsInput | string
+    importBatchId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

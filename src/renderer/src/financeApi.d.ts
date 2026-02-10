@@ -6,6 +6,7 @@ import type {
   Title,
   Entry,
   BankAccount,
+  BankBalance,
   AuditLog,
   AuditLogPage,
   AuditLogQuery,
@@ -14,7 +15,15 @@ import type {
   ExportResult,
   ReminderSettings,
   OverdueCounts,
-  DueTodayCounts
+  DueTodayCounts,
+  DashboardSummary,
+  DashboardSummaryFilter,
+  StatementEntry,
+  Vendor,
+  UpdateVendorDto,
+  VendorDetail,
+  ImportBatch,
+  ImportBatchUndoResult
 } from "../../shared/types";
 
 declare global {
@@ -25,18 +34,28 @@ declare global {
       cancelTitle: (id: string, reason?: string) => Promise<Title | null>;
       createBankAccount: (dto: CreateBankAccountDto) => Promise<BankAccount>;
       listBankAccounts: () => Promise<BankAccount[]>;
+      getBankBalances: () => Promise<BankBalance[]>;
       addEntry: (dto: CreateEntryDto) => Promise<Entry>;
       cancelEntry: (id: string, reason?: string) => Promise<Entry | null>;
       listEntries: (titleId: string) => Promise<Entry[]>;
+      listVendors: () => Promise<Vendor[]>;
+      getVendor: (id: string) => Promise<Vendor | null>;
+      updateVendor: (id: string, update: UpdateVendorDto) => Promise<Vendor | null>;
+      getVendorDetail: (id: string) => Promise<VendorDetail | null>;
       listAudit: (query?: AuditLogQuery) => Promise<AuditLogPage>;
       listTitleHistory: (titleId: string) => Promise<AuditLog[]>;
       selectImportFile: () => Promise<string | null>;
       importExcel: (filePath: string) => Promise<ImportReport>;
+      listImportBatches: () => Promise<ImportBatch[]>;
+      undoImportBatch: (batchId: string) => Promise<ImportBatchUndoResult>;
       exportExcel: (filters: ExportFilters) => Promise<ExportResult | null>;
       getReminderSettings: () => Promise<ReminderSettings>;
       updateReminderSettings: (update: Partial<ReminderSettings>) => Promise<ReminderSettings>;
       getOverdueCounts: () => Promise<OverdueCounts>;
       getDueTodayCounts: () => Promise<DueTodayCounts>;
+      getDashboardSummary: (filter?: DashboardSummaryFilter) => Promise<DashboardSummary>;
+      listCompanies: () => Promise<string[]>;
+      getStatementEntries: (days: number) => Promise<StatementEntry[]>;
       notifyReminder: (payload: { title: string; body: string }) => Promise<boolean>;
       onDatabaseIssue: (callback: (payload: { message: string }) => void) => void;
       restoreLatestBackup: () => Promise<string | null>;

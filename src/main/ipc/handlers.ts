@@ -10,8 +10,10 @@ import {
   OverdueCounts,
   ReminderSettings,
   TitleFilter,
+  DashboardSummaryFilter,
   TitleStatus,
-  TitleType
+  TitleType,
+  UpdateVendorDto
 } from "../../shared/types";
 import { dateOnly } from "../../shared/rules";
 import { AuditService } from "../services/auditService";
@@ -19,8 +21,10 @@ import { BankAccountService } from "../services/bankAccountService";
 import { EntryService } from "../services/entryService";
 import { ExportService } from "../services/exportService";
 import { ImportService } from "../services/importService";
+import { ImportBatchService } from "../services/importBatchService";
 import { SettingsService } from "../services/settingsService";
 import { TitleService } from "../services/titleService";
+import { VendorService } from "../services/vendorService";
 
 export interface ServiceBundle {
   titleService: TitleService;
@@ -28,8 +32,10 @@ export interface ServiceBundle {
   bankAccountService: BankAccountService;
   auditService: AuditService;
   importService: ImportService;
+  importBatchService: ImportBatchService;
   exportService: ExportService;
   settingsService: SettingsService;
+  vendorService: VendorService;
 }
 
 export function registerIpcHandlers(ipcMain: IpcMain, services: ServiceBundle) {
@@ -64,6 +70,10 @@ export function registerIpcHandlers(ipcMain: IpcMain, services: ServiceBundle) {
     return await services.bankAccountService.list();
   });
 
+  ipcMain.handle("bankAccount:balances", async () => {
+    return await services.bankAccountService.getBalances();
+  });
+
   ipcMain.handle("entry:create", async (_event, dto: CreateEntryDto) => {
     const entry = await services.entryService.create(dto);
     await services.auditService.log({
@@ -92,6 +102,26 @@ export function registerIpcHandlers(ipcMain: IpcMain, services: ServiceBundle) {
 
   ipcMain.handle("entry:list", async (_event, titleId: string) => {
     return await services.entryService.listByTitle(titleId);
+  });
+
+  ipcMain.handle("entry:recent", async (_event, days: number) => {
+    return await services.entryService.listRecent(days);
+  });
+
+  ipcMain.handle("vendor:list", async () => {
+    return await services.vendorService.list();
+  });
+
+  ipcMain.handle("vendor:get", async (_event, id: string) => {
+    return await services.vendorService.getById(id);
+  });
+
+  ipcMain.handle("vendor:update", async (_event, id: string, update: UpdateVendorDto) => {
+    return await services.vendorService.update(id, update);
+  });
+
+  ipcMain.handle("vendor:detail", async (_event, id: string) => {
+    return await services.vendorService.getDetail(id);
   });
 
   ipcMain.handle("audit:list", async (_event, query?: AuditLogQuery) => {
@@ -133,6 +163,14 @@ export function registerIpcHandlers(ipcMain: IpcMain, services: ServiceBundle) {
     return result;
   });
 
+  ipcMain.handle("dashboard:summary", async (_event, filter?: DashboardSummaryFilter) => {
+    return await services.titleService.getDashboardSummary(filter);
+  });
+
+  ipcMain.handle("company:list", async () => {
+    return await services.titleService.listCompanies();
+  });
+
   ipcMain.handle("reminders:notify", async (_event, payload: { title: string; body: string }) => {
     if (!Notification.isSupported()) {
       return false;
@@ -157,6 +195,14 @@ export function registerIpcHandlers(ipcMain: IpcMain, services: ServiceBundle) {
 
   ipcMain.handle("import:excel", async (_event, filePath: string) => {
     return await services.importService.importFile(filePath);
+  });
+
+  ipcMain.handle("import:batch:list", async () => {
+    return await services.importBatchService.list(100);
+  });
+
+  ipcMain.handle("import:batch:undo", async (_event, batchId: string) => {
+    return await services.importBatchService.undo(batchId);
   });
 
   ipcMain.handle("export:excel", async (_event, filters: ExportFilters) => {

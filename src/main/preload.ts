@@ -9,7 +9,10 @@ import type {
   ReminderSettings,
   DueTodayCounts,
   OverdueCounts,
-  TitleFilter
+  TitleFilter,
+  DashboardSummaryFilter,
+  ImportBatchUndoResult,
+  ImportBatch
 } from "../shared/types";
 
 const financeApi = {
@@ -18,19 +21,31 @@ const financeApi = {
   cancelTitle: (id: string, reason?: string) => ipcRenderer.invoke("title:cancel", id, reason),
   createBankAccount: (dto: CreateBankAccountDto) => ipcRenderer.invoke("bankAccount:create", dto),
   listBankAccounts: () => ipcRenderer.invoke("bankAccount:list"),
+  getBankBalances: () => ipcRenderer.invoke("bankAccount:balances"),
   addEntry: (dto: CreateEntryDto) => ipcRenderer.invoke("entry:create", dto),
   cancelEntry: (id: string, reason?: string) => ipcRenderer.invoke("entry:cancel", id, reason),
   listEntries: (titleId: string) => ipcRenderer.invoke("entry:list", titleId),
+  listVendors: () => ipcRenderer.invoke("vendor:list"),
+  getVendor: (id: string) => ipcRenderer.invoke("vendor:get", id),
+  updateVendor: (id: string, update: { name?: string; doc?: string; defaultBankAccountId?: string | null }) =>
+    ipcRenderer.invoke("vendor:update", id, update),
+  getVendorDetail: (id: string) => ipcRenderer.invoke("vendor:detail", id),
   listAudit: (query?: AuditLogQuery): Promise<AuditLogPage> => ipcRenderer.invoke("audit:list", query),
   listTitleHistory: (titleId: string) => ipcRenderer.invoke("audit:titleHistory", titleId),
   selectImportFile: () => ipcRenderer.invoke("import:selectFile"),
   importExcel: (filePath: string) => ipcRenderer.invoke("import:excel", filePath),
+  listImportBatches: (): Promise<ImportBatch[]> => ipcRenderer.invoke("import:batch:list"),
+  undoImportBatch: (batchId: string): Promise<ImportBatchUndoResult> =>
+    ipcRenderer.invoke("import:batch:undo", batchId),
   exportExcel: (filters: ExportFilters) => ipcRenderer.invoke("export:excel", filters),
   getReminderSettings: (): Promise<ReminderSettings> => ipcRenderer.invoke("settings:reminders:get"),
   updateReminderSettings: (update: Partial<ReminderSettings>) =>
     ipcRenderer.invoke("settings:reminders:update", update),
   getOverdueCounts: (): Promise<OverdueCounts> => ipcRenderer.invoke("reminders:overdueCounts"),
   getDueTodayCounts: (): Promise<DueTodayCounts> => ipcRenderer.invoke("reminders:dueTodayCounts"),
+  getDashboardSummary: (filter?: DashboardSummaryFilter) => ipcRenderer.invoke("dashboard:summary", filter),
+  listCompanies: () => ipcRenderer.invoke("company:list"),
+  getStatementEntries: (days: number) => ipcRenderer.invoke("entry:recent", days),
   notifyReminder: (payload: { title: string; body: string }) =>
     ipcRenderer.invoke("reminders:notify", payload),
   onDatabaseIssue: (callback: (payload: { message: string }) => void) => {

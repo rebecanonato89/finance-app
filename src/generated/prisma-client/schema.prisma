@@ -61,12 +61,30 @@ model Title {
   paidOffDate    DateTime?   @map("paid_off_date")
   origin         TitleOrigin
   dedupeKey      String      @unique @map("dedupe_key")
+  vendorId       String?     @map("vendor_id")
+  importBatchId  String?     @map("import_batch_id")
   createdAt      DateTime    @default(now()) @map("created_at")
   updatedAt      DateTime    @updatedAt @map("updated_at")
 
-  entries Entry[]
+  entries     Entry[]
+  vendor      Vendor?      @relation(fields: [vendorId], references: [id])
+  importBatch ImportBatch? @relation(fields: [importBatchId], references: [id])
 
   @@map("titles")
+}
+
+model ImportBatch {
+  id           String   @id @default(uuid())
+  createdAt    DateTime @default(now()) @map("created_at")
+  fileName     String   @map("file_name")
+  note         String?
+  statsCreated Int      @default(0) @map("stats_created")
+  statsUpdated Int      @default(0) @map("stats_updated")
+  statsSkipped Int      @default(0) @map("stats_skipped")
+
+  titles Title[]
+
+  @@map("import_batches")
 }
 
 model Entry {
@@ -75,7 +93,7 @@ model Entry {
   dateEffective            DateTime      @map("date_effective")
   amount                   Float
   paymentMethod            PaymentMethod @map("payment_method")
-  bankAccountId            String?       @map("bank_account_id")
+  bankAccountId            String        @map("bank_account_id")
   bankAccountLabelSnapshot String?       @map("bank_account_label_snapshot")
   interest                 Float         @default(0)
   fine                     Float         @default(0)
@@ -85,22 +103,41 @@ model Entry {
   createdAt                DateTime      @default(now()) @map("created_at")
   updatedAt                DateTime      @updatedAt @map("updated_at")
 
-  title       Title        @relation(fields: [titleId], references: [id])
-  bankAccount BankAccount? @relation(fields: [bankAccountId], references: [id])
+  title       Title       @relation(fields: [titleId], references: [id])
+  bankAccount BankAccount @relation(fields: [bankAccountId], references: [id])
 
   @@map("entries")
 }
 
 model BankAccount {
-  id        String   @id @default(uuid())
-  name      String
-  isActive  Boolean  @default(true) @map("is_active")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id             String   @id @default(uuid())
+  name           String
+  agency         String?  @map("agency")
+  accountNumber  String?  @map("account_number")
+  initialBalance Float    @default(0) @map("initial_balance")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
 
   entries Entry[]
+  vendors Vendor[]
 
   @@map("bank_accounts")
+}
+
+model Vendor {
+  id                   String   @id @default(uuid())
+  name                 String
+  doc                  String
+  defaultBankAccountId String?  @map("default_bank_account_id")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  titles             Title[]
+  defaultBankAccount BankAccount? @relation(fields: [defaultBankAccountId], references: [id])
+
+  @@unique([doc, name])
+  @@map("vendors")
 }
 
 model AuditLog {

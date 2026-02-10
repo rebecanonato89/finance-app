@@ -41,7 +41,9 @@ export interface Title {
   paidOffDate?: string | null;
   origin: TitleOrigin;
   dedupeKey: string;
+  vendorId?: string | null;
   totalLancado: number;
+  paidAmount: number;
   saldo: number;
   isOverdue: boolean;
   createdAt: string;
@@ -60,11 +62,13 @@ export interface CreateTitleDto {
   origin?: TitleOrigin;
   paidOffDate?: string | null;
   dedupeKey?: string;
+  vendorId?: string | null;
 }
 
 export interface TitleFilter {
   type?: TitleType;
   status?: TitleStatus;
+  companyName?: string | null;
 }
 
 export interface Entry {
@@ -77,7 +81,7 @@ export interface Entry {
   interest: number;
   fine: number;
   discount: number;
-  bankAccountId?: string | null;
+  bankAccountId: string;
   bankAccountLabelSnapshot?: string | null;
   note?: string | null;
   createdAt: string;
@@ -89,10 +93,10 @@ export interface CreateEntryDto {
   dateEffective: string;
   amount: number;
   paymentMethod: PaymentMethod;
+  bankAccountId: string;
   interest?: number;
   fine?: number;
   discount?: number;
-  bankAccountId?: string | null;
   bankAccountLabelSnapshot?: string | null;
   note?: string | null;
 }
@@ -100,6 +104,9 @@ export interface CreateEntryDto {
 export interface BankAccount {
   id: string;
   name: string;
+  agency?: string | null;
+  accountNumber?: string | null;
+  initialBalance: number;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -107,7 +114,43 @@ export interface BankAccount {
 
 export interface CreateBankAccountDto {
   name: string;
+  agency?: string | null;
+  accountNumber?: string | null;
+  initialBalance?: number;
   isActive?: boolean;
+}
+
+export interface BankBalance {
+  bankAccountId: string;
+  name: string;
+  balance: number;
+}
+
+export interface Vendor {
+  id: string;
+  name: string;
+  doc: string;
+  defaultBankAccountId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateVendorDto {
+  name: string;
+  doc: string;
+  defaultBankAccountId?: string | null;
+}
+
+export interface UpdateVendorDto {
+  name?: string;
+  doc?: string;
+  defaultBankAccountId?: string | null;
+}
+
+export interface VendorDetail {
+  vendor: Vendor;
+  titles: Title[];
+  entries: Entry[];
 }
 
 export type AuditEntityType = "TITLE" | "ENTRY" | "IMPORT" | "BANK_ACCOUNT";
@@ -137,12 +180,31 @@ export interface ImportReport {
   updated: number;
   skipped: number;
   blockedFields: Array<{ titleId: string; fields: string[] }>;
-  errors: Array<{ row: number; message: string }>;
+  errors: Array<{ row: number; message: string; fields: string[]; raw?: Record<string, unknown> }>;
+}
+
+export interface ImportBatch {
+  id: string;
+  createdAt: string;
+  fileName: string;
+  note?: string | null;
+  stats: {
+    created: number;
+    updated: number;
+    skipped: number;
+  };
+}
+
+export interface ImportBatchUndoResult {
+  batchId: string;
+  removed: number;
+  keptWithEntries: number;
 }
 
 export interface ExportFilters {
   type?: TitleType | null;
   status?: TitleStatus | null;
+  companyName?: string | null;
   overdueOnly?: boolean;
   searchText?: string;
   dueDateFrom?: string | null;
@@ -169,4 +231,37 @@ export interface DueTodayCounts {
   pagar: number;
   receber: number;
   total: number;
+}
+
+export interface DashboardSummary {
+  saldoEmConta: number;
+  recebidoQuitado: number;
+  pagoQuitado: number;
+  aReceberAberto: number;
+  aPagarAberto: number;
+  atrasadoPagar: number;
+  atrasadoReceber: number;
+}
+
+export interface DashboardSummaryFilter {
+  companyName?: string | null;
+}
+
+export interface StatementEntry {
+  id: string;
+  titleId: string;
+  type: TitleType;
+  personName: string;
+  history: string;
+  dateEffective: string;
+  amount: number;
+  interest: number;
+  fine: number;
+  discount: number;
+  total: number;
+  paymentMethod: PaymentMethod;
+  status: EntryStatus;
+  bankAccountLabelSnapshot?: string | null;
+  note?: string | null;
+  createdAt: string;
 }

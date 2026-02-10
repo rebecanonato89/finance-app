@@ -19,18 +19,21 @@ import {
   AccountBalance,
   Brightness4,
   Brightness7,
+  ChevronLeft,
+  ChevronRight,
   FileDownload,
   FileUpload,
   History,
+  ListAlt,
   Menu,
   ReceiptLong,
+  Storefront,
+  SwapHoriz,
   SettingsOutlined
 } from "@mui/icons-material";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "@mui/material/styles";
 import { GlobalBanners } from "../app/GlobalBanners";
-
-const drawerWidth = 240;
 
 export interface AppShellProps {
   mode: "light" | "dark";
@@ -43,14 +46,19 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [isCollapsed, setIsCollapsed] = React.useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const drawerWidth = isCollapsed && !isMobile ? 72 : 240;
 
   const navItems = [
     { label: "Títulos", icon: <ReceiptLong />, path: "/" },
+    { label: "Extrato", icon: <SwapHoriz />, path: "/statement" },
     { label: "Importar", icon: <FileUpload />, path: "/import" },
+    { label: "Importações", icon: <ListAlt />, path: "/import-batches" },
     { label: "Exportar", icon: <FileDownload />, path: "/export" },
-    { label: "Contas", icon: <AccountBalance />, path: "/bank-accounts" }
+    { label: "Contas", icon: <AccountBalance />, path: "/bank-accounts" },
+    // { label: "Fornecedores", icon: <Storefront />, path: "/vendors" }
   ];
   const historyItem = { label: "Históricos", icon: <History />, path: "/history" };
   const settingsItem = { label: "Configurações", icon: <SettingsOutlined />, path: "/settings" };
@@ -66,6 +74,8 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
     "& .MuiListItemIcon-root": {
       color: "inherit"
     },
+    justifyContent: isCollapsed ? "center" : "flex-start",
+    px: isCollapsed ? 1.5 : 2,
     "&.Mui-selected": {
       color: theme.palette.primary.main,
       backgroundColor: theme.palette.action.selected,
@@ -79,12 +89,20 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
   const drawer = (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <Box sx={{ p: 2 }}>
-        <Typography variant="h6" fontWeight={700}>
-          Financeiro
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Controle local
-        </Typography>
+        {!isCollapsed ? (
+          <>
+            <Typography variant="h6" fontWeight={700}>
+              Financeiro
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Controle local
+            </Typography>
+          </>
+        ) : (
+          <Typography variant="h6" fontWeight={700} align="center">
+            F
+          </Typography>
+        )}
       </Box>
       <Divider />
       <List sx={{ flexGrow: 1 }}>
@@ -99,7 +117,7 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
             sx={listItemSx}
           >
             <ListItemIcon>{item.icon}</ListItemIcon>
-            <ListItemText primary={item.label} />
+            {!isCollapsed ? <ListItemText primary={item.label} /> : null}
           </ListItemButton>
         ))}
       </List>
@@ -114,7 +132,7 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
           sx={listItemSx}
         >
           <ListItemIcon>{historyItem.icon}</ListItemIcon>
-          <ListItemText primary={historyItem.label} />
+          {!isCollapsed ? <ListItemText primary={historyItem.label} /> : null}
         </ListItemButton>
         <ListItemButton
           selected={location.pathname === settingsItem.path}
@@ -125,14 +143,16 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
           sx={listItemSx}
         >
           <ListItemIcon>{settingsItem.icon}</ListItemIcon>
-          <ListItemText primary={settingsItem.label} />
+          {!isCollapsed ? <ListItemText primary={settingsItem.label} /> : null}
         </ListItemButton>
       </List>
-      <Box sx={{ px: 2, pb: 2 }}>
-        <Typography variant="caption" color="text.secondary">
-          {now.toLocaleDateString("pt-BR")} {now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
-        </Typography>
-      </Box>
+      {!isCollapsed ? (
+        <Box sx={{ px: 2, pb: 2 }}>
+          <Typography variant="caption" color="text.secondary">
+            {now.toLocaleDateString("pt-BR")} {now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+          </Typography>
+        </Box>
+      ) : null}
     </Box>
   );
 
@@ -156,6 +176,11 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
           >
             <Menu />
           </IconButton>
+          {!isMobile ? (
+            <IconButton color="inherit" onClick={() => setIsCollapsed((prev) => !prev)}>
+              {isCollapsed ? <ChevronRight /> : <ChevronLeft />}
+            </IconButton>
+          ) : null}
           <Badge color="secondary" variant="dot">
             <Typography variant="h6">Títulos</Typography>
           </Badge>

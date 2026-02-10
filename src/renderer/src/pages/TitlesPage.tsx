@@ -19,14 +19,15 @@ import {
   TextField,
   ToggleButton,
   ToggleButtonGroup,
+  Tooltip,
   Typography
 } from "@mui/material";
 import {
   AccountBalanceWalletOutlined,
   Add,
-  Autorenew,
-  CheckCircleOutline,
+  NorthEast,
   ReportProblemOutlined,
+  SouthWest,
   WarningAmber
 } from "@mui/icons-material";
 import { DataGrid, GridActionsCellItem, GridColDef } from "@mui/x-data-grid";
@@ -36,7 +37,15 @@ import { useToast } from "../app/ToastProvider";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Money } from "../components/Money";
 import { StatusChip } from "../components/StatusChip";
-import { CreateTitleDto, Title, TitleOrigin, TitleStatus, TitleType } from "../types";
+import {
+  BankBalance,
+  CreateTitleDto,
+  DashboardSummary,
+  Title,
+  TitleOrigin,
+  TitleStatus,
+  TitleType
+} from "../types";
 
 interface OutletContext {
   searchText: string;
@@ -55,21 +64,6 @@ function dateOnly(value?: string | Date | null) {
   return "";
 }
 
-function idToNumericRef(id?: string | null) {
-  if (!id) {
-    return "";
-  }
-  const hex = id.replace(/-/g, "");
-  if (!hex) {
-    return "";
-  }
-  try {
-    return BigInt(`0x${hex}`).toString();
-  } catch {
-    return "";
-  }
-}
-
 export function TitlesPage() {
   const navigate = useNavigate();
   const { showToast } = useToast();
@@ -80,6 +74,7 @@ export function TitlesPage() {
   const [loading, setLoading] = useState(false);
   const [typeFilter, setTypeFilter] = useState<TitleType | "ALL">("ALL");
   const [statusFilter, setStatusFilter] = useState<TitleStatus | "">("");
+  const [companyFilter, setCompanyFilter] = useState("ALL");
   const [overdueOnly, setOverdueOnly] = useState(false);
   const [dueFrom, setDueFrom] = useState("");
   const [dueTo, setDueTo] = useState("");
@@ -87,6 +82,17 @@ export function TitlesPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState<Title | null>(null);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [summary, setSummary] = useState<DashboardSummary>({
+    saldoEmConta: 0,
+    recebidoQuitado: 0,
+    pagoQuitado: 0,
+    aReceberAberto: 0,
+    aPagarAberto: 0,
+    atrasadoPagar: 0,
+    atrasadoReceber: 0
+  });
+  const [bankBalances, setBankBalances] = useState<BankBalance[]>([]);
+  const [companies, setCompanies] = useState<string[]>([]);
 
   const debouncedSearch = useDebouncedValue(searchText, 300);
 
@@ -103,17 +109,26 @@ export function TitlesPage() {
   const fetchTitles = useCallback(async () => {
     setLoading(true);
     try {
-      const list = await financeApi.listTitles({
-        type: typeFilter === "ALL" ? undefined : typeFilter,
-        status: statusFilter || undefined
-      });
+      const [list, dashboard, balances, companyList] = await Promise.all([
+        financeApi.listTitles({
+          type: typeFilter === "ALL" ? undefined : typeFilter,
+          status: statusFilter || undefined,
+          companyName: companyFilter === "ALL" ? undefined : companyFilter
+        }),
+        financeApi.getDashboardSummary({ companyName: companyFilter === "ALL" ? undefined : companyFilter }),
+        financeApi.getBankBalances(),
+        financeApi.listCompanies()
+      ]);
       setTitles(list);
+      setSummary(dashboard);
+      setBankBalances(balances);
+      setCompanies(companyList);
     } catch (error) {
       showToast(String(error), "error");
     } finally {
       setLoading(false);
     }
-  }, [showToast, typeFilter, statusFilter]);
+  }, [showToast, typeFilter, statusFilter, companyFilter]);
 
   React.useEffect(() => {
     void fetchTitles();
@@ -139,7 +154,7 @@ export function TitlesPage() {
         return false;
       }
       if (search) {
-        const haystack = `${title.personName} ${title.personDoc} ${title.history}`.toLowerCase();
+        const haystack = `${title.personName} ${title.personDoc} ${title.history} ${title.companyName ?? ""}`.toLowerCase();
         if (!haystack.includes(search)) {
           return false;
         }
@@ -152,29 +167,10 @@ export function TitlesPage() {
     () =>
       filtered.map((title) => ({
         ...title,
-        ref: idToNumericRef(title.id),
-        createdAtDisplay: dateOnly(title.createdAt ?? title.createdDate),
         dueDateDisplay: dateOnly(title.dueDate)
       })),
     [filtered]
   );
-
-  const kpis = useMemo(() => {
-    const totals: Record<TitleStatus, number> = {
-      ABERTO: 0,
-      PARCIAL: 0,
-      QUITADO: 0,
-      CANCELADO: 0
-    };
-    let overdue = 0;
-    for (const title of filtered) {
-      totals[title.status] += title.amountOriginal;
-      if (title.isOverdue) {
-        overdue += title.amountOriginal;
-      }
-    }
-    return { totals, overdue };
-  }, [filtered]);
 
   const handleCreate = async () => {
     try {
@@ -226,19 +222,16 @@ export function TitlesPage() {
   const columns = useMemo<GridColDef[]>(
     () => [
       {
-        field: "ref",
-        headerName: "Ref",
-        width: 140
-      },
-      {
         field: "type",
         headerName: "Tipo",
-        width: 90
-      },
-      {
-        field: "createdAtDisplay",
-        headerName: "Criado em",
-        width: 120
+        width: 100,
+        renderCell: (params) => {
+          const value = params.value as TitleType;
+          if (value === TitleType.RECEBER) {
+            return <NorthEast color="success" />;
+          }
+          return <SouthWest color="warning" />;
+        }
       },
       {
         field: "personName",
@@ -247,15 +240,46 @@ export function TitlesPage() {
         minWidth: 180
       },
       {
+        field: "history",
+        headerName: "Histórico",
+        flex: 1,
+        minWidth: 200,
+        renderCell: (params) => {
+          const value = String(params.value ?? "").trim();
+          if (!value) {
+            return "";
+          }
+          return (
+            <Tooltip title={value} placement="top">
+              <Typography variant="body2" noWrap>
+                {value}
+              </Typography>
+            </Tooltip>
+          );
+        }
+      },
+      {
+        field: "companyName",
+        headerName: "Coligada",
+        width: 140,
+        renderCell: (params) => {
+          const value = String(params.value ?? "").trim();
+          if (!value) {
+            return "";
+          }
+          return (
+            <Tooltip title={value} placement="top">
+              <Typography variant="body2" noWrap>
+                {value}
+              </Typography>
+            </Tooltip>
+          );
+        }
+      },
+      {
         field: "personDoc",
         headerName: "CNPJ/CPF",
         width: 140
-      },
-      {
-        field: "history",
-        headerName: "Historico",
-        flex: 1,
-        minWidth: 200
       },
       {
         field: "dueDateDisplay",
@@ -264,32 +288,46 @@ export function TitlesPage() {
       },
       {
         field: "amountOriginal",
-        headerName: "Valor Original",
-        width: 140,
+        headerName: "Valor",
+        width: 130,
         renderCell: (params) => <Money value={params.value} />
       },
       {
-        field: "totalLancado",
-        headerName: "Total Lancado",
+        field: "paidAmount",
+        headerName: "Pago/Recebido",
         width: 140,
-        renderCell: (params) => <Money value={params.value} />
+        renderCell: (params) => {
+          const row = params.row as Title;
+          const label = row.type === TitleType.RECEBER ? "Valor recebido" : "Valor pago";
+          return (
+            <Tooltip title={label} placement="top">
+              <Typography variant="body2">
+                <Money value={row.paidAmount} />
+              </Typography>
+            </Tooltip>
+          );
+        }
       },
       {
         field: "saldo",
         headerName: "Saldo",
-        width: 140,
-        renderCell: (params) => <Money value={params.value} color={params.value < 0 ? "error" : undefined} />
+        width: 120,
+        renderCell: (params) => {
+          const row = params.row as Title;
+          const displayValue = row.status === TitleStatus.QUITADO ? 0 : Number(params.value);
+          return <Money value={displayValue} color={displayValue < 0 ? "error" : undefined} />;
+        }
       },
       {
         field: "status",
         headerName: "Status",
-        width: 120,
+        width: 110,
         renderCell: (params) => <StatusChip status={params.value} />
       },
       {
         field: "isOverdue",
         headerName: "Atrasado",
-        width: 100,
+        width: 90,
         renderCell: (params) => (params.value ? <WarningAmber color="error" /> : "-")
       },
       {
@@ -318,60 +356,126 @@ export function TitlesPage() {
 
   return (
     <Stack spacing={3}>
-      <Grid container spacing={2}>
-        <Grid item xs={12} md={3}>
-          <Card sx={{ borderLeft: "4px solid", borderColor: "grey.400" }}>
-            <CardContent>
-              <Stack direction="row" spacing={1} alignItems="center">
-                <AccountBalanceWalletOutlined color="action" />
-                <Typography variant="overline">Aberto</Typography>
-              </Stack>
-              <Typography variant="h6">
-                <Money value={kpis.totals.ABERTO} />
-              </Typography>
-            </CardContent>
-          </Card>
+      <Stack spacing={1}>
+        <Typography variant="h6">Contas bancarias</Typography>
+        {bankBalances.length === 0 ? (
+          <Typography variant="body2" color="text.secondary">
+            Nenhuma conta cadastrada.
+          </Typography>
+        ) : (
+          <Grid container spacing={2}>
+            {bankBalances.map((account) => (
+              <Grid key={account.bankAccountId} item xs={12} sm={6} md={3}>
+                <Card sx={{ borderLeft: "4px solid", borderColor: "divider" }}>
+                  <CardContent sx={{ py: 1.25 }}>
+                    <Typography variant="overline">{account.name}</Typography>
+                    <Typography variant="subtitle1">
+                      <Money value={account.balance} color={account.balance < 0 ? "error" : "success"} />
+                    </Typography>
+                  </CardContent>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        )}
+      </Stack>
+
+      <Stack spacing={1}>
+        <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "flex-start", md: "center" }}>
+          <Typography variant="h6">Resumo financeiro</Typography>
+          <Box flex={1} />
+          <FormControl size="small" sx={{ minWidth: 180 }}>
+            <InputLabel>Coligada</InputLabel>
+            <Select
+              label="Coligada"
+              value={companyFilter}
+              onChange={(event) => setCompanyFilter(event.target.value)}
+            >
+              <MenuItem value="ALL">Todas</MenuItem>
+              {companies.map((company) => (
+                <MenuItem key={company} value={company}>
+                  {company}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Stack>
+        <Grid container spacing={2}>
+          <Grid item xs={12} md={3}>
+            <Card sx={{ borderLeft: "4px solid", borderColor: "success.main" }}>
+              <CardContent sx={{ py: 1.5 }}>
+                <Stack spacing={1}>
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <AccountBalanceWalletOutlined color="success" />
+                    <Typography variant="overline">Saldo</Typography>
+                  </Stack>
+                  <Typography variant="subtitle1">
+                    <Money value={summary.saldoEmConta} color={summary.saldoEmConta < 0 ? "error" : "success"} />
+                  </Typography>
+                  <Stack spacing={0.5}>
+                    <Typography variant="body2" color="text.secondary">
+                      Recebido (quitado): <Money value={summary.recebidoQuitado} />
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      Pago (quitado): <Money value={summary.pagoQuitado} />
+                    </Typography>
+                  </Stack>
+                </Stack>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <Card sx={{ borderLeft: "4px solid", borderColor: "info.main" }}>
+              <CardContent sx={{ py: 1.5 }}>
+                <Stack spacing={1}>
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <NorthEast color="info" />
+                    <Typography variant="overline">A receber</Typography>
+                  </Stack>
+                  <Typography variant="subtitle1">
+                    <Money value={summary.aReceberAberto} />
+                  </Typography>
+                </Stack>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <Card sx={{ borderLeft: "4px solid", borderColor: "warning.main" }}>
+              <CardContent sx={{ py: 1.5 }}>
+                <Stack spacing={1}>
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <SouthWest color="warning" />
+                    <Typography variant="overline">A pagar</Typography>
+                  </Stack>
+                  <Typography variant="subtitle1">
+                    <Money value={summary.aPagarAberto} />
+                  </Typography>
+                </Stack>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <Card sx={{ borderLeft: "4px solid", borderColor: "error.main" }}>
+              <CardContent sx={{ py: 1.5 }}>
+                <Stack spacing={1}>
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <ReportProblemOutlined color="error" />
+                    <Typography variant="overline">Atrasados</Typography>
+                  </Stack>
+                  <Stack spacing={0.5}>
+                    <Typography variant="body2" color="text.secondary">
+                      Pagar atrasado: <Money value={summary.atrasadoPagar} />
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      Receber atrasado: <Money value={summary.atrasadoReceber} />
+                    </Typography>
+                  </Stack>
+                </Stack>
+              </CardContent>
+            </Card>
+          </Grid>
         </Grid>
-        <Grid item xs={12} md={3}>
-          <Card sx={{ borderLeft: "4px solid", borderColor: "warning.main" }}>
-            <CardContent>
-              <Stack direction="row" spacing={1} alignItems="center">
-                <Autorenew color="warning" />
-                <Typography variant="overline">Parcial</Typography>
-              </Stack>
-              <Typography variant="h6">
-                <Money value={kpis.totals.PARCIAL} />
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <Card sx={{ borderLeft: "4px solid", borderColor: "success.main" }}>
-            <CardContent>
-              <Stack direction="row" spacing={1} alignItems="center">
-                <CheckCircleOutline color="success" />
-                <Typography variant="overline">Quitado</Typography>
-              </Stack>
-              <Typography variant="h6">
-                <Money value={kpis.totals.QUITADO} />
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <Card sx={{ borderLeft: "4px solid", borderColor: "error.main" }}>
-            <CardContent>
-              <Stack direction="row" spacing={1} alignItems="center">
-                <ReportProblemOutlined color="error" />
-                <Typography variant="overline">Atrasado</Typography>
-              </Stack>
-              <Typography variant="h6">
-                <Money value={kpis.overdue} />
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
+      </Stack>
 
       <Card>
         <CardContent>
@@ -399,6 +503,22 @@ export function TitlesPage() {
                 <MenuItem value={TitleStatus.PARCIAL}>Parcial</MenuItem>
                 <MenuItem value={TitleStatus.QUITADO}>Quitado</MenuItem>
                 <MenuItem value={TitleStatus.CANCELADO}>Cancelado</MenuItem>
+              </Select>
+            </FormControl>
+
+            <FormControl size="small" sx={{ minWidth: 180 }}>
+              <InputLabel>Coligada</InputLabel>
+              <Select
+                label="Coligada"
+                value={companyFilter}
+                onChange={(event) => setCompanyFilter(event.target.value)}
+              >
+                <MenuItem value="ALL">Todos</MenuItem>
+                {companies.map((company) => (
+                  <MenuItem key={company} value={company}>
+                    {company}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
 
@@ -457,10 +577,10 @@ export function TitlesPage() {
             }}
             sx={{
               "& .row-overdue": {
-                backgroundColor: "rgba(239, 68, 68, 0.14)"
+                backgroundColor: "rgba(239, 68, 68, 0.22)"
               },
               "& .row-overdue:hover": {
-                backgroundColor: "rgba(239, 68, 68, 0.2)"
+                backgroundColor: "rgba(239, 68, 68, 0.3)"
               },
               "& .row-canceled": {
                 opacity: 0.6
