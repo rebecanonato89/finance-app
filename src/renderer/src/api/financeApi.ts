@@ -2,9 +2,12 @@ import type {
   CreateBankAccountDto,
   CreateEntryDto,
   CreateTitleDto,
+  DeactivateBankAccountDto,
+  UpdateBankAccountDto,
   AuditLogPage,
   AuditLogQuery,
   ExportFilters,
+  ExportHistoryItem,
   ExportResult,
   ImportReport,
   TitleFilter,
@@ -23,7 +26,8 @@ import type {
   UpdateVendorDto,
   VendorDetail,
   ImportBatch,
-  ImportBatchUndoResult
+  ImportBatchUndoResult,
+  ExportPreviewItem
 } from "../types";
 
 const api = window.financeApi;
@@ -33,6 +37,13 @@ export const financeApi = {
   listTitles: (filter?: TitleFilter): Promise<Title[]> => api.listTitles(filter),
   cancelTitle: (id: string, reason?: string): Promise<Title | null> => api.cancelTitle(id, reason),
   createBankAccount: (dto: CreateBankAccountDto): Promise<BankAccount> => api.createBankAccount(dto),
+  deactivateBankAccount: (dto: DeactivateBankAccountDto): Promise<BankAccount> => {
+    if (typeof api.deactivateBankAccount !== "function") {
+      return Promise.reject(new Error("Inativacao indisponivel. Reinicie o app para carregar a nova versao."));
+    }
+    return api.deactivateBankAccount(dto);
+  },
+  updateSystemBankAccount: (dto: UpdateBankAccountDto): Promise<BankAccount> => api.updateSystemBankAccount(dto),
   listBankAccounts: (): Promise<BankAccount[]> => api.listBankAccounts(),
   getBankBalances: (): Promise<BankBalance[]> => api.getBankBalances(),
   addEntry: (dto: CreateEntryDto): Promise<Entry> => api.addEntry(dto),
@@ -49,6 +60,14 @@ export const financeApi = {
   listImportBatches: (): Promise<ImportBatch[]> => api.listImportBatches(),
   undoImportBatch: (batchId: string): Promise<ImportBatchUndoResult> => api.undoImportBatch(batchId),
   exportExcel: (filters: ExportFilters): Promise<ExportResult | null> => api.exportExcel(filters),
+  exportPreview: (filters: ExportFilters): Promise<ExportPreviewItem[]> => {
+    if (typeof api.exportPreview !== "function") {
+      return Promise.reject(new Error("Previa indisponivel. Reinicie o app para carregar a nova versao."));
+    }
+    return api.exportPreview(filters);
+  },
+  listExportHistory: (limit?: number): Promise<ExportHistoryItem[]> => api.listExportHistory(limit),
+  openExportFile: (filePath: string): Promise<boolean> => api.openExportFile(filePath),
   getReminderSettings: (): Promise<ReminderSettings> => api.getReminderSettings(),
   updateReminderSettings: (update: Partial<ReminderSettings>): Promise<ReminderSettings> =>
     api.updateReminderSettings(update),

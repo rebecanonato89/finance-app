@@ -2,6 +2,8 @@ import type {
   CreateBankAccountDto,
   CreateEntryDto,
   CreateTitleDto,
+  DeactivateBankAccountDto,
+  UpdateBankAccountDto,
   TitleFilter,
   Title,
   Entry,
@@ -12,7 +14,9 @@ import type {
   AuditLogQuery,
   ImportReport,
   ExportFilters,
+  ExportHistoryItem,
   ExportResult,
+  ExportPreviewItem,
   ReminderSettings,
   OverdueCounts,
   DueTodayCounts,
@@ -33,6 +37,8 @@ declare global {
       listTitles: (filter?: TitleFilter) => Promise<Title[]>;
       cancelTitle: (id: string, reason?: string) => Promise<Title | null>;
       createBankAccount: (dto: CreateBankAccountDto) => Promise<BankAccount>;
+      deactivateBankAccount: (dto: DeactivateBankAccountDto) => Promise<BankAccount>;
+      updateSystemBankAccount: (dto: UpdateBankAccountDto) => Promise<BankAccount>;
       listBankAccounts: () => Promise<BankAccount[]>;
       getBankBalances: () => Promise<BankBalance[]>;
       addEntry: (dto: CreateEntryDto) => Promise<Entry>;
@@ -49,6 +55,9 @@ declare global {
       listImportBatches: () => Promise<ImportBatch[]>;
       undoImportBatch: (batchId: string) => Promise<ImportBatchUndoResult>;
       exportExcel: (filters: ExportFilters) => Promise<ExportResult | null>;
+      exportPreview: (filters: ExportFilters) => Promise<ExportPreviewItem[]>;
+      listExportHistory: (limit?: number) => Promise<ExportHistoryItem[]>;
+      openExportFile: (filePath: string) => Promise<boolean>;
       getReminderSettings: () => Promise<ReminderSettings>;
       updateReminderSettings: (update: Partial<ReminderSettings>) => Promise<ReminderSettings>;
       getOverdueCounts: () => Promise<OverdueCounts>;

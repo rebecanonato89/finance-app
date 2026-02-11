@@ -1,4 +1,5 @@
-import { IpcMain, Notification, dialog } from "electron";
+import fs from "node:fs";
+import { IpcMain, Notification, dialog, shell } from "electron";
 import {
   CreateBankAccountDto,
   CreateEntryDto,
@@ -71,6 +72,74 @@ export function registerIpcHandlers(ipcMain: IpcMain, services: ServiceBundle) {
 
   ipcMain.handle("bankAccount:create", async (_event, dto: CreateBankAccountDto) => {
     return await services.bankAccountService.create(dto);
+  });
+
+  ipcMain.handle(
+    "bankAccount:updateSystem",
+    async (_event, dto: { bankAccountId: string; name: string; agency?: string | null; accountNumber?: string | null }) => {
+      const before = await services.bankAccountService.list();
+      const targetBefore = before.find((account) => account.id === dto.bankAccountId) ?? null;
+      const updated = await services.bankAccountService.updateSystem(dto);
+      await services.auditService.log({
+        entityType: "BANK_ACCOUNT",
+        entityId: updated.id,
+        eventType: "BANK_ACCOUNT_SYSTEM_EDITED",
+        beforeJson: targetBefore
+          ? JSON.stringify({
+              bankAccountId: targetBefore.id,
+              bankAccountName: targetBefore.name,
+              agency: targetBefore.agency ?? null,
+              accountNumber: targetBefore.accountNumber ?? null
+            })
+          : null,
+        afterJson: JSON.stringify({
+          bankAccountId: updated.id,
+          bankAccountName: updated.name,
+          agency: updated.agency ?? null,
+          accountNumber: updated.accountNumber ?? null
+        })
+      });
+      return updated;
+    }
+  );
+
+  ipcMain.handle("bankAccount:deactivate", async (_event, dto: { bankAccountId: string; transferToAccountId?: string | null }) => {
+    const [accounts, balances] = await Promise.all([
+      services.bankAccountService.list(),
+      services.bankAccountService.getBalances()
+    ]);
+    const balanceMap = new Map(balances.map((item) => [item.bankAccountId, item.balance]));
+    const source = accounts.find((account) => account.id === dto.bankAccountId) ?? null;
+    const target = dto.transferToAccountId
+      ? accounts.find((account) => account.id === dto.transferToAccountId) ?? null
+      : null;
+    const balance = balanceMap.get(dto.bankAccountId) ?? 0;
+
+    const updated = await services.bankAccountService.deactivate(dto.bankAccountId, dto.transferToAccountId ?? null);
+
+    await services.auditService.log({
+      entityType: "BANK_ACCOUNT",
+      entityId: dto.bankAccountId,
+      eventType: Math.abs(balance) > 0.005 ? "BANK_ACCOUNT_TRANSFERRED" : "BANK_ACCOUNT_DEACTIVATED",
+      beforeJson: source
+        ? JSON.stringify({
+            bankAccountId: source.id,
+            bankAccountName: source.name,
+            balance,
+            transferToAccountId: target?.id ?? null,
+            transferToAccountName: target?.name ?? null
+          })
+        : null,
+      afterJson: JSON.stringify({
+        bankAccountId: updated.id,
+        bankAccountName: updated.name,
+        balanceTransferred: Math.abs(balance) > 0.005 ? balance : 0,
+        transferToAccountId: target?.id ?? null,
+        transferToAccountName: target?.name ?? null
+      })
+    });
+
+    return updated;
   });
 
   ipcMain.handle("bankAccount:list", async () => {
@@ -232,5 +301,33 @@ export function registerIpcHandlers(ipcMain: IpcMain, services: ServiceBundle) {
     }
 
     return await services.exportService.exportToFile(filters, result.filePath);
+  });
+
+  ipcMain.handle("export:recent", async (_event, limit?: number) => {
+    const logs = await services.auditService.listByEventType("EXPORT_EXECUTED", limit ?? 10);
+    return logs
+      .map((log) => {
+        const payload = log.afterJson ? (JSON.parse(log.afterJson) as { filePath?: string; filters?: ExportFilters }) : null;
+        const filePath = payload?.filePath ?? "";
+        return {
+          id: log.id,
+          createdAt: log.createdAt,
+          filePath,
+          filters: payload?.filters ?? null
+        };
+      })
+      .filter((item) => item.filePath);
+  });
+
+  ipcMain.handle("export:openFile", async (_event, filePath: string) => {
+    if (!filePath || !fs.existsSync(filePath)) {
+      return false;
+    }
+    await shell.openPath(filePath);
+    return true;
+  });
+
+  ipcMain.handle("export:preview", async (_event, filters: ExportFilters) => {
+    return await services.exportService.getPreview(filters);
   });
 }

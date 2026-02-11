@@ -37,6 +37,12 @@ function getEventLabel(eventType?: string | null) {
       return "Lançamento cancelado";
     case "EXPORT_EXECUTED":
       return "Exportacao";
+    case "BANK_ACCOUNT_DEACTIVATED":
+      return "Conta bancaria inativada";
+    case "BANK_ACCOUNT_TRANSFERRED":
+      return "Transferencia de saldo";
+    case "BANK_ACCOUNT_SYSTEM_EDITED":
+      return "Conta bancaria configurada";
     default:
       return eventType;
   }
@@ -56,6 +62,19 @@ function getEventSummary(log?: AuditLog) {
   }
   if (log.eventType === "EXPORT_EXECUTED") {
     return "Exportacao executada";
+  }
+  if (log.eventType === "BANK_ACCOUNT_DEACTIVATED") {
+    return "Conta bancaria inativada";
+  }
+  if (log.eventType === "BANK_ACCOUNT_TRANSFERRED") {
+    const amount = payload?.balanceTransferred ?? payload?.balance;
+    if (typeof amount === "number") {
+      return `Saldo transferido: ${amount.toFixed(2)}`;
+    }
+    return "Saldo transferido";
+  }
+  if (log.eventType === "BANK_ACCOUNT_SYSTEM_EDITED") {
+    return "Conta configurada";
   }
   return "Evento registrado";
 }

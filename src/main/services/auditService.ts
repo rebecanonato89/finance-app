@@ -13,6 +13,7 @@ export interface AuditService {
   }): Promise<AuditLog>;
   list(query?: AuditLogQuery): Promise<AuditLog[] | AuditLogPage>;
   listByEntityIds(entityIds: string[]): Promise<AuditLog[]>;
+  listByEventType(eventType: string, limit?: number): Promise<AuditLog[]>;
 }
 
 function toAuditLog(record: {
@@ -96,6 +97,17 @@ export class PrismaAuditService implements AuditService {
         entityId: { in: entityIds }
       },
       orderBy: { createdAt: "desc" }
+    });
+
+    return records.map(toAuditLog);
+  }
+
+  async listByEventType(eventType: string, limit = 20): Promise<AuditLog[]> {
+    const take = Math.max(1, Math.min(limit, 200));
+    const records = await this.prisma.auditLog.findMany({
+      where: { eventType },
+      orderBy: { createdAt: "desc" },
+      take
     });
 
     return records.map(toAuditLog);

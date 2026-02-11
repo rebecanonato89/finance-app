@@ -108,6 +108,7 @@ export interface BankAccount {
   accountNumber?: string | null;
   initialBalance: number;
   isActive: boolean;
+  canEdit?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -118,6 +119,18 @@ export interface CreateBankAccountDto {
   accountNumber?: string | null;
   initialBalance?: number;
   isActive?: boolean;
+}
+
+export interface UpdateBankAccountDto {
+  bankAccountId: string;
+  name: string;
+  agency?: string | null;
+  accountNumber?: string | null;
+}
+
+export interface DeactivateBankAccountDto {
+  bankAccountId: string;
+  transferToAccountId?: string | null;
 }
 
 export interface BankBalance {
@@ -210,10 +223,40 @@ export interface ExportFilters {
   searchText?: string;
   dueDateFrom?: string | null;
   dueDateTo?: string | null;
+  createdDateFrom?: string | null;
+  createdDateTo?: string | null;
+  paidOffDateFrom?: string | null;
+  paidOffDateTo?: string | null;
+}
+
+export interface ExportPreviewItem {
+  id: string;
+  type: TitleType;
+  companyName: string;
+  personName: string;
+  personDoc: string;
+  history: string;
+  createdDate: string;
+  dueDate: string;
+  amountOriginal: number;
+  status: TitleStatus;
+  isOverdue: boolean;
+  totalLancado: number;
+  saldo: number;
+  paidOffDate: string;
+  origin: TitleOrigin;
+  entriesCount: number;
 }
 
 export interface ExportResult {
   filePath: string;
+}
+
+export interface ExportHistoryItem {
+  id: string;
+  createdAt: string;
+  filePath: string;
+  filters?: ExportFilters | null;
 }
 
 export interface ReminderSettings {

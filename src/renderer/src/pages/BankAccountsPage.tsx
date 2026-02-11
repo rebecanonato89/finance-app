@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Box,
   Button,
   Card,
   CardContent,
@@ -9,7 +8,11 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControl,
   FormControlLabel,
+  InputLabel,
+  MenuItem,
+  Select,
   Stack,
   TextField,
   Typography
@@ -32,6 +35,50 @@ export function BankAccountsPage() {
   const [initialBalance, setInitialBalance] = useState(0);
   const [isActive, setIsActive] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [deactivateOpen, setDeactivateOpen] = useState(false);
+  const [deactivateAccount, setDeactivateAccount] = useState<BankAccount | null>(null);
+  const [deactivateBalance, setDeactivateBalance] = useState(0);
+  const [transferToAccountId, setTransferToAccountId] = useState("");
+  const [deactivateLoading, setDeactivateLoading] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editAccount, setEditAccount] = useState<BankAccount | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editAgency, setEditAgency] = useState("");
+  const [editAccountNumber, setEditAccountNumber] = useState("");
+  const [editLoading, setEditLoading] = useState(false);
+
+  const isSystemAccount = useCallback((account: BankAccount) => {
+    const normalized = account.name.trim().toUpperCase();
+    return normalized === "IMPORT" || normalized === "NAO INFORMADO";
+  }, []);
+
+  const balanceByAccount = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const balance of balances) {
+      map.set(balance.bankAccountId, balance.balance);
+    }
+    return map;
+  }, [balances]);
+
+  const handleOpenDeactivate = useCallback(
+    (account: BankAccount & { balance?: number }) => {
+      const balance = balanceByAccount.get(account.id) ?? account.balance ?? 0;
+      setDeactivateAccount(account);
+      setDeactivateBalance(balance);
+      const otherAccounts = accounts.filter((item) => item.id !== account.id);
+      setTransferToAccountId(otherAccounts.length > 0 ? otherAccounts[0].id : "");
+      setDeactivateOpen(true);
+    },
+    [accounts, balanceByAccount]
+  );
+
+  const handleOpenEdit = useCallback((account: BankAccount) => {
+    setEditAccount(account);
+    setEditName(account.name ?? "");
+    setEditAgency(account.agency ?? "");
+    setEditAccountNumber(account.accountNumber ?? "");
+    setEditOpen(true);
+  }, []);
 
   const columns = useMemo<GridColDef[]>(
     () => [
@@ -43,9 +90,28 @@ export function BankAccountsPage() {
         headerName: "Saldo",
         width: 140,
         renderCell: (params) => <Money value={Number(params.value)} color={Number(params.value) < 0 ? "error" : "success"} />
+      },
+      {
+        field: "actions",
+        headerName: "",
+        width: 200,
+        sortable: false,
+        filterable: false,
+        renderCell: (params) => (
+          <Stack direction="row" spacing={1}>
+            {params.row?.canEdit && isSystemAccount(params.row) ? (
+              <Button size="small" onClick={() => handleOpenEdit(params.row)}>
+                Editar
+              </Button>
+            ) : null}
+            <Button size="small" color="warning" onClick={() => handleOpenDeactivate(params.row)}>
+              Inativar
+            </Button>
+          </Stack>
+        )
       }
     ],
-    []
+    [handleOpenDeactivate, handleOpenEdit, isSystemAccount]
   );
 
   const loadAccounts = async () => {
@@ -91,16 +157,56 @@ export function BankAccountsPage() {
     }
   };
 
-  const handleExportBackup = async () => {
+  const handleConfirmDeactivate = async () => {
+    if (!deactivateAccount) {
+      return;
+    }
+    const hasBalance = Math.abs(deactivateBalance) > 0.005;
+    if (hasBalance && !transferToAccountId) {
+      showToast("Selecione a conta destino", "warning");
+      return;
+    }
+
+    setDeactivateLoading(true);
     try {
-      const result = await financeApi.exportBackup();
-      if (!result) {
-        showToast("Exportacao cancelada", "info");
-        return;
-      }
-      showToast("Backup exportado", "success");
+      await financeApi.deactivateBankAccount({
+        bankAccountId: deactivateAccount.id,
+        transferToAccountId: hasBalance ? transferToAccountId : null
+      });
+      showToast("Conta inativada", "success");
+      setDeactivateOpen(false);
+      await loadAccounts();
     } catch (error) {
       showToast(String(error), "error");
+    } finally {
+      setDeactivateLoading(false);
+    }
+  };
+
+  const handleConfirmEdit = async () => {
+    if (!editAccount) {
+      return;
+    }
+    if (!editName.trim()) {
+      showToast("Informe o nome", "warning");
+      return;
+    }
+
+    setEditLoading(true);
+    try {
+      await financeApi.updateSystemBankAccount({
+        bankAccountId: editAccount.id,
+        name: editName.trim(),
+        agency: editAgency.trim() || null,
+        accountNumber: editAccountNumber.trim() || null
+      });
+      showToast("Conta atualizada", "success");
+      setEditOpen(false);
+      await loadAccounts();
+    } catch (error) {
+      showToast(String(error), "error");
+    } finally {
+      setEditLoading(false);
     }
   };
 
@@ -118,7 +224,7 @@ export function BankAccountsPage() {
           <DataGrid
             autoHeight
             rows={accounts.map((account) => {
-              const balance = balances.find((item) => item.bankAccountId === account.id)?.balance ?? 0;
+              const balance = balanceByAccount.get(account.id) ?? 0;
               return { ...account, balance };
             })}
             columns={columns}
@@ -169,6 +275,86 @@ export function BankAccountsPage() {
           <Button onClick={() => setOpen(false)}>Cancelar</Button>
           <Button variant="contained" onClick={handleCreate} disabled={!name.trim()}>
             Salvar
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={deactivateOpen} onClose={() => setDeactivateOpen(false)} fullWidth maxWidth="xs">
+        <DialogTitle>Inativar conta</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} mt={1}>
+            <Typography variant="body2">
+              Conta: {deactivateAccount?.name}
+            </Typography>
+            <Typography variant="body2">
+              Saldo atual: {deactivateBalance.toFixed(2)}
+            </Typography>
+            {Math.abs(deactivateBalance) > 0.005 ? (
+              <FormControl fullWidth size="small">
+                <InputLabel>Transferir saldo para</InputLabel>
+                <Select
+                  label="Transferir saldo para"
+                  value={transferToAccountId}
+                  onChange={(event) => setTransferToAccountId(String(event.target.value))}
+                >
+                  {accounts
+                    .filter((account) => account.id !== deactivateAccount?.id)
+                    .map((account) => (
+                      <MenuItem key={account.id} value={account.id}>
+                        {account.name}
+                      </MenuItem>
+                    ))}
+                </Select>
+              </FormControl>
+            ) : (
+              <Typography variant="body2">Saldo zerado. A conta sera apenas inativada.</Typography>
+            )}
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeactivateOpen(false)}>Cancelar</Button>
+          <Button
+            variant="contained"
+            color="warning"
+            onClick={handleConfirmDeactivate}
+            disabled={deactivateLoading}
+          >
+            {deactivateLoading ? "Inativando..." : "Inativar"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={editOpen} onClose={() => setEditOpen(false)} fullWidth maxWidth="xs">
+        <DialogTitle>Editar conta</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} mt={1}>
+            <TextField
+              label="Nome"
+              fullWidth
+              value={editName}
+              onChange={(event) => setEditName(event.target.value)}
+            />
+            <TextField
+              label="Agencia"
+              fullWidth
+              value={editAgency}
+              onChange={(event) => setEditAgency(event.target.value)}
+            />
+            <TextField
+              label="Conta"
+              fullWidth
+              value={editAccountNumber}
+              onChange={(event) => setEditAccountNumber(event.target.value)}
+            />
+            <Typography variant="caption">
+              Edicao permitida apenas uma vez para contas de sistema.
+            </Typography>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setEditOpen(false)}>Cancelar</Button>
+          <Button variant="contained" onClick={handleConfirmEdit} disabled={editLoading}>
+            {editLoading ? "Salvando..." : "Salvar"}
           </Button>
         </DialogActions>
       </Dialog>

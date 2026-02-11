@@ -1,6 +1,14 @@
 import prisma from "../lib/prisma";
 import { computeEntryTotal } from "../../shared/rules";
-import { BankAccount, BankBalance, CreateBankAccountDto, Entry, EntryStatus, TitleType } from "../../shared/types";
+import {
+  BankAccount,
+  BankBalance,
+  CreateBankAccountDto,
+  Entry,
+  EntryStatus,
+  TitleType,
+  UpdateBankAccountDto
+} from "../../shared/types";
 
 type PrismaClient = typeof prisma;
 
@@ -8,6 +16,18 @@ export interface BankAccountService {
   create(dto: CreateBankAccountDto): Promise<BankAccount>;
   list(): Promise<BankAccount[]>;
   getBalances(): Promise<BankBalance[]>;
+  deactivate(bankAccountId: string, transferToAccountId?: string | null): Promise<BankAccount>;
+  updateSystem(dto: UpdateBankAccountDto): Promise<BankAccount>;
+}
+
+const SYSTEM_ACCOUNT_NAMES = new Set(["IMPORT", "NAO INFORMADO"]);
+
+function normalizeAccountName(value: string) {
+  return value.trim().toUpperCase();
+}
+
+function isSystemAccountName(name: string) {
+  return SYSTEM_ACCOUNT_NAMES.has(normalizeAccountName(name));
 }
 
 function toBankAccount(record: {
@@ -58,16 +78,36 @@ export class PrismaBankAccountService implements BankAccountService {
       orderBy: { createdAt: "desc" }
     });
 
-    return records.map(toBankAccount);
+    const accounts = records.map(toBankAccount);
+    const systemAccounts = accounts.filter((account) => isSystemAccountName(account.name));
+    if (systemAccounts.length === 0) {
+      return accounts;
+    }
+
+    const edited = await this.prisma.auditLog.findMany({
+      where: {
+        entityType: "BANK_ACCOUNT",
+        eventType: "BANK_ACCOUNT_SYSTEM_EDITED",
+        entityId: { in: systemAccounts.map((account) => account.id) }
+      },
+      select: { entityId: true }
+    });
+    const editedIds = new Set(edited.map((item) => item.entityId).filter(Boolean));
+
+    return accounts.map((account) =>
+      isSystemAccountName(account.name)
+        ? { ...account, canEdit: !editedIds.has(account.id) }
+        : account
+    );
   }
 
-  async getBalances(): Promise<BankBalance[]> {
-    const accounts = await this.prisma.bankAccount.findMany({
-      where: { isActive: true },
-      orderBy: { createdAt: "desc" }
-    });
+  private async computeBalances(accounts: Array<{ id: string; initialBalance: number }>): Promise<Map<string, number>> {
+    const accountIds = accounts.map((account) => account.id);
     const entries = await this.prisma.entry.findMany({
-      where: { status: EntryStatus.ATIVO },
+      where: {
+        status: EntryStatus.ATIVO,
+        bankAccountId: { in: accountIds }
+      },
       include: { title: { select: { type: true } } }
     });
 
@@ -98,10 +138,114 @@ export class PrismaBankAccountService implements BankAccountService {
       balanceByAccount.set(entry.bankAccountId, current + total * multiplier);
     }
 
+    return balanceByAccount;
+  }
+
+  async getBalances(): Promise<BankBalance[]> {
+    const accounts = await this.prisma.bankAccount.findMany({
+      where: { isActive: true },
+      orderBy: { createdAt: "desc" }
+    });
+
+    const balanceByAccount = await this.computeBalances(accounts);
+
     return accounts.map((account) => ({
       bankAccountId: account.id,
       name: account.name,
       balance: balanceByAccount.get(account.id) ?? 0
     }));
+  }
+
+  async deactivate(bankAccountId: string, transferToAccountId?: string | null): Promise<BankAccount> {
+    const account = await this.prisma.bankAccount.findUnique({ where: { id: bankAccountId } });
+    if (!account) {
+      throw new Error("Conta nao encontrada");
+    }
+    if (!account.isActive) {
+      return toBankAccount(account);
+    }
+
+    const balanceByAccount = await this.computeBalances([
+      { id: account.id, initialBalance: account.initialBalance ?? 0 }
+    ]);
+    const balance = balanceByAccount.get(account.id) ?? 0;
+    const hasBalance = Math.abs(balance) > 0.005;
+
+    if (!hasBalance) {
+      const updated = await this.prisma.bankAccount.update({
+        where: { id: account.id },
+        data: { isActive: false }
+      });
+      return toBankAccount(updated);
+    }
+
+    if (!transferToAccountId) {
+      throw new Error("Conta com saldo. Informe a conta destino.");
+    }
+    if (transferToAccountId === account.id) {
+      throw new Error("Conta destino invalida");
+    }
+
+    const target = await this.prisma.bankAccount.findUnique({ where: { id: transferToAccountId } });
+    if (!target || !target.isActive) {
+      throw new Error("Conta destino nao encontrada ou inativa");
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await tx.bankAccount.update({
+        where: { id: account.id },
+        data: { isActive: false, initialBalance: 0 }
+      });
+
+      await tx.bankAccount.update({
+        where: { id: target.id },
+        data: { initialBalance: target.initialBalance + balance }
+      });
+
+      return await tx.bankAccount.findUnique({ where: { id: account.id } });
+    });
+
+    if (!updated) {
+      throw new Error("Falha ao inativar conta");
+    }
+
+    return toBankAccount(updated);
+  }
+
+  async updateSystem(dto: UpdateBankAccountDto): Promise<BankAccount> {
+    const name = dto.name.trim();
+    if (!name) {
+      throw new Error("Nome obrigatorio");
+    }
+
+    const account = await this.prisma.bankAccount.findUnique({ where: { id: dto.bankAccountId } });
+    if (!account) {
+      throw new Error("Conta nao encontrada");
+    }
+    if (!isSystemAccountName(account.name)) {
+      throw new Error("Conta nao permite edicao");
+    }
+
+    const editCount = await this.prisma.auditLog.count({
+      where: {
+        entityType: "BANK_ACCOUNT",
+        eventType: "BANK_ACCOUNT_SYSTEM_EDITED",
+        entityId: account.id
+      }
+    });
+    if (editCount > 0) {
+      throw new Error("Conta ja configurada");
+    }
+
+    const updated = await this.prisma.bankAccount.update({
+      where: { id: account.id },
+      data: {
+        name,
+        agency: dto.agency ?? null,
+        accountNumber: dto.accountNumber ?? null
+      }
+    });
+
+    return toBankAccount(updated);
   }
 }

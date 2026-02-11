@@ -55,7 +55,6 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
     { label: "Títulos", icon: <ReceiptLong />, path: "/" },
     { label: "Extrato", icon: <SwapHoriz />, path: "/statement" },
     { label: "Importar", icon: <FileUpload />, path: "/import" },
-    { label: "Importações", icon: <ListAlt />, path: "/import-batches" },
     { label: "Exportar", icon: <FileDownload />, path: "/export" },
     { label: "Contas", icon: <AccountBalance />, path: "/bank-accounts" },
     // { label: "Fornecedores", icon: <Storefront />, path: "/vendors" }
