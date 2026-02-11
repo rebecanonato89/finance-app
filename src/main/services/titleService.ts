@@ -245,10 +245,12 @@ export class PrismaTitleService implements TitleService {
     const today = new Date();
     logOverdueSample(today);
     const companyName = normalizeCompanyFilter(filter?.companyName);
+    const type = filter?.type ?? undefined;
+    const status = filter?.status ?? undefined;
     const records = await this.prisma.title.findMany({
       where: {
-        type: filter?.type,
-        status: filter?.status,
+        type,
+        status,
         companyName
       },
       orderBy: {

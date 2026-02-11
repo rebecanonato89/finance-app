@@ -82,7 +82,7 @@ export function StatementPage() {
       },
       {
         field: "history",
-        headerName: "Historico",
+        headerName: "Histórico",
         flex: 1,
         minWidth: 200
       },

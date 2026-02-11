@@ -21,7 +21,20 @@ import {
   Tooltip,
   Typography
 } from "@mui/material";
-import { ArrowBack, Add, Cancel, Undo } from "@mui/icons-material";
+import { alpha } from "@mui/material/styles";
+import {
+  ArrowBack,
+  Add,
+  Business,
+  CalendarMonth,
+  Cancel,
+  NorthEast,
+  Paid,
+  Person,
+  ReceiptLong,
+  SouthWest,
+  Undo
+} from "@mui/icons-material";
 import { DataGrid, GridActionsCellItem, GridColDef } from "@mui/x-data-grid";
 import { useNavigate, useParams } from "react-router-dom";
 import { financeApi } from "../api/financeApi";
@@ -29,6 +42,7 @@ import { useToast } from "../app/ToastProvider";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Money } from "../components/Money";
 import { StatusChip } from "../components/StatusChip";
+import { formatDoc } from "../utils/formatters";
 import {
   AuditLog,
   BankAccount,
@@ -81,13 +95,17 @@ function getEventLabel(eventType: string) {
       return "Título atualizado";
     case "TITLE_CANCELED":
       return "Título cancelado";
+    case "ENTRY_CREATED":
+      return "Lançamento criado";
+    case "ENTRY_CANCELED":
+      return "Lançamento cancelado";
     default:
       return eventType;
   }
 }
 
 function getEventDescription(log: AuditLog) {
-  if (log.eventType === "TITLE_CANCELED") {
+  if (log.eventType === "TITLE_CANCELED" || log.eventType === "ENTRY_CANCELED") {
     const after = parseJson<{ reason?: string }>(log.afterJson);
     if (after?.reason) {
       return `Motivo: ${after.reason}`;
@@ -95,12 +113,23 @@ function getEventDescription(log: AuditLog) {
     return "Cancelamento registrado";
   }
   if (log.eventType === "TITLE_CREATED") {
+    const after = parseJson<{ origin?: string }>(log.afterJson);
+    if (after?.origin === "IMPORT") {
+      return "Título importado";
+    }
     return "Cadastro inicial do título";
+  }
+  if (log.eventType === "ENTRY_CREATED") {
+    return "Lançamento registrado";
   }
   if (log.eventType === "TITLE_UPDATED") {
     return "Alteracoes aplicadas ao título";
   }
   return "Evento registrado";
+}
+
+function getTitleTypeLabel(type: TitleType) {
+  return type === TitleType.RECEBER ? "Receber" : "Pagar";
 }
 
 export function TitleDetailPage() {
@@ -187,6 +216,18 @@ export function TitleDetailPage() {
       bankAccountLabelSnapshot: account.name
     }));
   }, [accounts, entryForm.bankAccountId, title, vendor]);
+
+  useEffect(() => {
+    if (!openEntry || !title) {
+      return;
+    }
+    const defaultDate = dateOnly(title.dueDate) || new Date().toISOString().slice(0, 10);
+    setEntryForm((prev) => ({
+      ...prev,
+      dateEffective: prev.dateEffective || defaultDate
+    }));
+    setEntryErrors({});
+  }, [openEntry, title]);
 
   useEffect(() => {
     if (!reopenOpen) {
@@ -415,6 +456,10 @@ export function TitleDetailPage() {
     );
   }
 
+  const typeIsReceber = title.type === TitleType.RECEBER;
+  const typeLabel = getTitleTypeLabel(title.type);
+  const accentColor = typeIsReceber ? "success" : "warning";
+
   return (
     <Stack spacing={3}>
       <Stack direction="row" spacing={2} alignItems="center">
@@ -432,17 +477,49 @@ export function TitleDetailPage() {
       </Stack>
 
       <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
-        <Card sx={{ flex: 1 }}>
+        <Card
+          sx={(theme) => ({
+            flex: 1,
+            borderLeft: "4px solid",
+            borderColor: typeIsReceber ? theme.palette.success.main : theme.palette.warning.main,
+            backgroundColor: alpha(
+              typeIsReceber ? theme.palette.success.main : theme.palette.warning.main,
+              0.06
+            )
+          })}
+        >
           <CardContent>
-            <Typography variant="overline">Detalhes</Typography>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <ReceiptLong fontSize="small" color={accentColor} />
+              <Typography variant="overline">Detalhes</Typography>
+            </Stack>
             <Stack spacing={1} mt={1}>
-              <Box display="flex" justifyContent="space-between">
-                <Typography>Documento</Typography>
-                <Typography>{title.personDoc}</Typography>
+              <Box display="flex" justifyContent="space-between" alignItems="center">
+                <Typography>Tipo</Typography>
+                <Chip
+                  size="small"
+                  label={typeLabel}
+                  sx={(theme) => ({
+                    backgroundColor:
+                      typeIsReceber ? theme.palette.success.light : theme.palette.warning.light,
+                    color:
+                      typeIsReceber ? theme.palette.success.contrastText : theme.palette.warning.contrastText
+                  })}
+                />
               </Box>
               <Box display="flex" justifyContent="space-between">
-                <Typography>Coligada</Typography>
-                <Typography>{title.companyName?.trim() || "-"}</Typography>
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <Person fontSize="small" color="action" />
+                  <Typography>Documento</Typography>
+                </Stack>
+                <Typography fontWeight={600}>{formatDoc(title.personDoc)}</Typography>
+              </Box>
+              <Box display="flex" justifyContent="space-between">
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <Business fontSize="small" color="action" />
+                  <Typography>Coligada</Typography>
+                </Stack>
+                <Typography fontWeight={600}>{title.companyName?.trim() || "-"}</Typography>
               </Box>
               <Box>
                 <Typography>Histórico</Typography>
@@ -453,9 +530,19 @@ export function TitleDetailPage() {
             </Stack>
           </CardContent>
         </Card>
-        <Card sx={{ flex: 1 }}>
+        <Card
+          sx={(theme) => ({
+            flex: 1,
+            borderLeft: "4px solid",
+            borderColor: theme.palette.info.main,
+            backgroundColor: alpha(theme.palette.info.main, 0.06)
+          })}
+        >
           <CardContent>
-            <Typography variant="overline">Valores</Typography>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Paid fontSize="small" color="info" />
+              <Typography variant="overline">Valores</Typography>
+            </Stack>
             <Stack spacing={1} mt={1}>
               <Box display="flex" justifyContent="space-between">
                 <Typography>Valor original</Typography>
@@ -472,17 +559,31 @@ export function TitleDetailPage() {
             </Stack>
           </CardContent>
         </Card>
-        <Card sx={{ flex: 1 }}>
+        <Card
+          sx={(theme) => ({
+            flex: 1,
+            borderLeft: "4px solid",
+            borderColor: theme.palette.secondary.main,
+            backgroundColor: alpha(theme.palette.secondary.main, 0.06)
+          })}
+        >
           <CardContent>
-            <Typography variant="overline">Datas</Typography>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <CalendarMonth fontSize="small" color="secondary" />
+              <Typography variant="overline">Datas</Typography>
+            </Stack>
             <Stack spacing={1} mt={1}>
               <Box display="flex" justifyContent="space-between">
+                <Typography>Emissao</Typography>
+                <Typography fontWeight={600}>{dateOnly(title.createdDate) || "-"}</Typography>
+              </Box>
+              <Box display="flex" justifyContent="space-between">
                 <Typography>Vencimento</Typography>
-                <Typography>{dateOnly(title.dueDate)}</Typography>
+                <Typography fontWeight={600}>{dateOnly(title.dueDate)}</Typography>
               </Box>
               <Box display="flex" justifyContent="space-between">
                 <Typography>Quitação</Typography>
-                <Typography>{dateOnly(title.paidOffDate)}</Typography>
+                <Typography fontWeight={600}>{dateOnly(title.paidOffDate)}</Typography>
               </Box>
             </Stack>
           </CardContent>
@@ -491,7 +592,7 @@ export function TitleDetailPage() {
 
       <Tabs value={tab} onChange={(_, value) => setTab(value)}>
         <Tab label="Lancamentos" />
-        <Tab label="Historico" />
+        <Tab label="Histórico" />
       </Tabs>
 
       {tab === 0 ? (
@@ -631,6 +732,56 @@ export function TitleDetailPage() {
         <DialogTitle>Novo lancamento</DialogTitle>
         <DialogContent>
           <Stack spacing={2} mt={1}>
+            <Card
+              variant="outlined"
+              sx={(theme) => ({
+                borderRadius: 2,
+                borderColor: typeIsReceber ? theme.palette.success.light : theme.palette.warning.light,
+                backgroundColor: typeIsReceber ? "rgba(46, 125, 50, 0.04)" : "rgba(245, 124, 0, 0.06)"
+              })}
+            >
+              <CardContent sx={{ pt: 2, "&:last-child": { pb: 2 } }}>
+                <Stack spacing={1.5}>
+                  <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: "wrap", rowGap: 1 }}>
+                    {typeIsReceber ? <NorthEast color="success" /> : <SouthWest color="warning" />}
+                    <Typography fontWeight={700}>{typeLabel}</Typography>
+                    <Stack direction="row" spacing={0.5} alignItems="center">
+                      <CalendarMonth fontSize="small" color="info" />
+                      <Typography fontWeight={600} color="text.secondary">
+                        Vencimento
+                      </Typography>
+                      <Chip size="small" label={dateOnly(title.dueDate)} color="info" />
+                    </Stack>
+                  </Stack>
+                  <Box display="flex" justifyContent="space-between">
+                    <Stack direction="row" spacing={1} alignItems="center">
+                      <Person fontSize="small" color="action" />
+                      <Typography>Nome</Typography>
+                    </Stack>
+                    <Typography fontWeight={600}>{title.personName}</Typography>
+                  </Box>
+                  <Box display="flex" justifyContent="space-between">
+                    <Stack direction="row" spacing={1} alignItems="center">
+                      <Business fontSize="small" color="action" />
+                      <Typography>Coligada</Typography>
+                    </Stack>
+                    <Typography fontWeight={600}>{title.companyName?.trim() || "-"}</Typography>
+                  </Box>
+                  <Box display="flex" justifyContent="space-between">
+                    <Typography>Valor total</Typography>
+                    <Money value={title.amountOriginal} />
+                  </Box>
+                  <Box display="flex" justifyContent="space-between">
+                    <Typography>Ja lançado</Typography>
+                    <Money value={title.totalLancado} />
+                  </Box>
+                  <Box display="flex" justifyContent="space-between">
+                    <Typography fontWeight={700}>Falta</Typography>
+                    <Money value={title.saldo} color={title.saldo < 0 ? "error" : undefined} />
+                  </Box>
+                </Stack>
+              </CardContent>
+            </Card>
             <TextField
               label="Data efetivacao"
               type="date"

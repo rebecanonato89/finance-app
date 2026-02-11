@@ -40,7 +40,14 @@ export interface ServiceBundle {
 
 export function registerIpcHandlers(ipcMain: IpcMain, services: ServiceBundle) {
   ipcMain.handle("title:create", async (_event, dto: CreateTitleDto) => {
-    return await services.titleService.create(dto);
+    const created = await services.titleService.create(dto);
+    await services.auditService.log({
+      entityType: "TITLE",
+      entityId: created.id,
+      eventType: "TITLE_CREATED",
+      afterJson: JSON.stringify(created)
+    });
+    return created;
   });
 
   ipcMain.handle("title:list", async (_event, filter?: TitleFilter) => {
@@ -133,7 +140,9 @@ export function registerIpcHandlers(ipcMain: IpcMain, services: ServiceBundle) {
   });
 
   ipcMain.handle("audit:titleHistory", async (_event, titleId: string) => {
-    return await services.auditService.listByEntityIds([titleId]);
+    const entries = await services.entryService.listByTitle(titleId);
+    const entityIds = [titleId, ...entries.map((entry) => entry.id)];
+    return await services.auditService.listByEntityIds(entityIds);
   });
 
   ipcMain.handle("settings:reminders:get", async () => {

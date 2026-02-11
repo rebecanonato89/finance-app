@@ -4,7 +4,7 @@ import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import { useNavigate } from "react-router-dom";
 import { financeApi } from "../api/financeApi";
 import { useToast } from "../app/ToastProvider";
-import type { AuditLog, AuditLogPage } from "../types";
+import type { AuditLog, AuditLogPage, Title } from "../types";
 
 function parseJson(value?: string | null): Record<string, unknown> | null {
   if (!value) {
@@ -60,7 +60,7 @@ function getEventSummary(log?: AuditLog) {
   return "Evento registrado";
 }
 
-function getReference(log?: AuditLog) {
+function getReference(log: AuditLog | undefined, titleLookup: Record<string, string>) {
   if (!log) {
     return "-";
   }
@@ -70,6 +70,9 @@ function getReference(log?: AuditLog) {
   }
   if (payload && typeof payload.history === "string" && payload.history.trim()) {
     return payload.history;
+  }
+  if (payload && typeof payload.titleId === "string" && titleLookup[payload.titleId]) {
+    return titleLookup[payload.titleId];
   }
   return "-";
 }
@@ -93,16 +96,27 @@ export function HistoryPage() {
   const [rows, setRows] = React.useState<AuditLog[]>([]);
   const [rowCount, setRowCount] = React.useState(0);
   const [loading, setLoading] = React.useState(false);
+  const [titleLookup, setTitleLookup] = React.useState<Record<string, string>>({});
 
   const fetchPage = React.useCallback(async () => {
     setLoading(true);
     try {
-      const result: AuditLogPage = await financeApi.listAudit({
-        limit: pageSize,
-        offset: page * pageSize
+      const [result, titles] = await Promise.all([
+        financeApi.listAudit({
+          limit: pageSize,
+          offset: page * pageSize
+        }),
+        financeApi.listTitles()
+      ]);
+      const lookup: Record<string, string> = {};
+      (titles as Title[]).forEach((title) => {
+        const person = title.personName?.trim();
+        const history = title.history?.trim();
+        lookup[title.id] = person || history || title.id;
       });
       setRows(result.items);
       setRowCount(result.total);
+      setTitleLookup(lookup);
     } catch (error) {
       showToast(String(error), "error");
     } finally {
@@ -145,15 +159,15 @@ export function HistoryPage() {
         headerName: "Referencia",
         flex: 1,
         minWidth: 200,
-        valueGetter: (_value, row) => getReference(row as AuditLog)
+        valueGetter: (_value, row) => getReference(row as AuditLog, titleLookup)
       }
     ],
-    []
+    [titleLookup]
   );
 
   return (
     <Stack spacing={3}>
-      <Typography variant="h5">Historicos</Typography>
+      <Typography variant="h5">Históricos</Typography>
 
       <Card>
         <CardContent>

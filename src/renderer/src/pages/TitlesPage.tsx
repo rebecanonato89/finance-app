@@ -13,6 +13,7 @@ import {
   FormControlLabel,
   Grid,
   InputLabel,
+  InputAdornment,
   MenuItem,
   Select,
   Stack,
@@ -25,7 +26,14 @@ import {
 import {
   AccountBalanceWalletOutlined,
   Add,
+  Badge,
+  Business,
+  CalendarMonth,
+  Description,
   NorthEast,
+  Paid,
+  Person,
+  ReceiptLong,
   ReportProblemOutlined,
   SouthWest,
   WarningAmber
@@ -37,6 +45,7 @@ import { useToast } from "../app/ToastProvider";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Money } from "../components/Money";
 import { StatusChip } from "../components/StatusChip";
+import { formatDoc } from "../utils/formatters";
 import {
   BankBalance,
   CreateTitleDto,
@@ -98,9 +107,11 @@ export function TitlesPage() {
 
   const [form, setForm] = useState<CreateTitleDto>({
     type: TitleType.PAGAR,
+    companyName: "",
     personName: "",
     personDoc: "",
     history: "",
+    createdDate: new Date().toISOString().slice(0, 10),
     dueDate: new Date().toISOString().slice(0, 10),
     amountOriginal: 0,
     origin: "MANUAL" as TitleOrigin
@@ -175,17 +186,28 @@ export function TitlesPage() {
   const handleCreate = async () => {
     try {
       const errors: Record<string, string> = {};
+      const docDigits = form.personDoc.replace(/\D/g, "");
+      const isValidDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+      if (!form.companyName?.trim()) {
+        errors.companyName = "Informe a coligada";
+      }
       if (!form.personName.trim()) {
         errors.personName = "Informe o nome";
       }
       if (!form.personDoc.trim()) {
         errors.personDoc = "Informe o documento";
+      } else if (docDigits.length !== 11 && docDigits.length !== 14) {
+        errors.personDoc = "Informe um CNPJ/CPF valido";
       }
-      if (!form.history.trim()) {
-        errors.history = "Informe o historico";
+      if (!form.createdDate) {
+        errors.createdDate = "Informe a data de emissao";
+      } else if (!isValidDate(form.createdDate)) {
+        errors.createdDate = "Data de emissao invalida";
       }
       if (!form.dueDate) {
         errors.dueDate = "Informe o vencimento";
+      } else if (!isValidDate(form.dueDate)) {
+        errors.dueDate = "Data de vencimento invalida";
       }
       if (Number(form.amountOriginal) <= 0) {
         errors.amountOriginal = "Informe um valor valido";
@@ -197,7 +219,9 @@ export function TitlesPage() {
 
       const dto: CreateTitleDto = {
         ...form,
-        amountOriginal: Number(form.amountOriginal)
+        amountOriginal: Number(form.amountOriginal),
+        companyName: form.companyName?.trim() || null,
+        createdDate: form.createdDate || null
       };
       const created = await financeApi.createTitle(dto);
       showToast(`Título criado: ${created.personName}`, "success");
@@ -227,10 +251,14 @@ export function TitlesPage() {
         width: 100,
         renderCell: (params) => {
           const value = params.value as TitleType;
-          if (value === TitleType.RECEBER) {
-            return <NorthEast color="success" />;
-          }
-          return <SouthWest color="warning" />;
+          const label = value === TitleType.RECEBER ? "Receber" : "Pagar";
+          return (
+            <Tooltip title={label} placement="top">
+              <Box display="flex" alignItems="center" justifyContent="center" width="100%">
+                {value === TitleType.RECEBER ? <NorthEast color="success" /> : <SouthWest color="warning" />}
+              </Box>
+            </Tooltip>
+          );
         }
       },
       {
@@ -279,7 +307,20 @@ export function TitlesPage() {
       {
         field: "personDoc",
         headerName: "CNPJ/CPF",
-        width: 140
+        width: 150,
+        renderCell: (params) => {
+          const formatted = formatDoc(params.value as string | null);
+          if (!formatted) {
+            return "";
+          }
+          return (
+            <Tooltip title={formatted} placement="top">
+              <Typography variant="body2" noWrap>
+                {formatted}
+              </Typography>
+            </Tooltip>
+          );
+        }
       },
       {
         field: "dueDateDisplay",
@@ -383,22 +424,6 @@ export function TitlesPage() {
       <Stack spacing={1}>
         <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "flex-start", md: "center" }}>
           <Typography variant="h6">Resumo financeiro</Typography>
-          <Box flex={1} />
-          <FormControl size="small" sx={{ minWidth: 180 }}>
-            <InputLabel>Coligada</InputLabel>
-            <Select
-              label="Coligada"
-              value={companyFilter}
-              onChange={(event) => setCompanyFilter(event.target.value)}
-            >
-              <MenuItem value="ALL">Todas</MenuItem>
-              {companies.map((company) => (
-                <MenuItem key={company} value={company}>
-                  {company}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
         </Stack>
         <Grid container spacing={2}>
           <Grid item xs={12} md={3}>
@@ -483,7 +508,7 @@ export function TitlesPage() {
             <ToggleButtonGroup
               value={typeFilter}
               exclusive
-              onChange={(_, value) => setTypeFilter(value)}
+              onChange={(_, value) => setTypeFilter(value ?? "ALL")}
               size="small"
             >
               <ToggleButton value="ALL">Todos</ToggleButton>
@@ -594,17 +619,23 @@ export function TitlesPage() {
         <DialogTitle>Novo título</DialogTitle>
         <DialogContent>
           <Stack spacing={2} mt={1}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Tipo</InputLabel>
-              <Select
-                label="Tipo"
-                value={form.type}
-                onChange={(event) => setForm((prev) => ({ ...prev, type: event.target.value as TitleType }))}
-              >
-                <MenuItem value={TitleType.PAGAR}>Pagar</MenuItem>
-                <MenuItem value={TitleType.RECEBER}>Receber</MenuItem>
-              </Select>
-            </FormControl>
+            <TextField
+              select
+              label="Tipo"
+              size="small"
+              value={form.type}
+              onChange={(event) => setForm((prev) => ({ ...prev, type: event.target.value as TitleType }))}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <ReceiptLong color="action" />
+                  </InputAdornment>
+                )
+              }}
+            >
+              <MenuItem value={TitleType.PAGAR}>Pagar</MenuItem>
+              <MenuItem value={TitleType.RECEBER}>Receber</MenuItem>
+            </TextField>
             <TextField
               label="Nome"
               size="small"
@@ -612,6 +643,13 @@ export function TitlesPage() {
               error={Boolean(formErrors.personName)}
               helperText={formErrors.personName}
               onChange={(event) => setForm((prev) => ({ ...prev, personName: event.target.value }))}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Person color="action" />
+                  </InputAdornment>
+                )
+              }}
             />
             <TextField
               label="CNPJ/CPF"
@@ -620,14 +658,66 @@ export function TitlesPage() {
               error={Boolean(formErrors.personDoc)}
               helperText={formErrors.personDoc}
               onChange={(event) => setForm((prev) => ({ ...prev, personDoc: event.target.value }))}
+              onBlur={() =>
+                setForm((prev) => ({
+                  ...prev,
+                  personDoc: formatDoc(prev.personDoc)
+                }))
+              }
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Badge color="action" />
+                  </InputAdornment>
+                )
+              }}
             />
             <TextField
-              label="Historico"
+              label="Coligada"
+              size="small"
+              value={form.companyName ?? ""}
+              error={Boolean(formErrors.companyName)}
+              helperText={formErrors.companyName}
+              onChange={(event) => setForm((prev) => ({ ...prev, companyName: event.target.value }))}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Business color="action" />
+                  </InputAdornment>
+                )
+              }}
+            />
+            <TextField
+              label="Histórico"
               size="small"
               value={form.history}
               error={Boolean(formErrors.history)}
               helperText={formErrors.history}
               onChange={(event) => setForm((prev) => ({ ...prev, history: event.target.value }))}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Description color="action" />
+                  </InputAdornment>
+                )
+              }}
+            />
+            <TextField
+              label="Data emissao"
+              type="date"
+              size="small"
+              InputLabelProps={{ shrink: true }}
+              value={form.createdDate ?? ""}
+              error={Boolean(formErrors.createdDate)}
+              helperText={formErrors.createdDate}
+              onChange={(event) => setForm((prev) => ({ ...prev, createdDate: event.target.value }))}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <CalendarMonth color="action" />
+                  </InputAdornment>
+                )
+              }}
             />
             <TextField
               label="Data vencimento"
@@ -638,6 +728,13 @@ export function TitlesPage() {
               error={Boolean(formErrors.dueDate)}
               helperText={formErrors.dueDate}
               onChange={(event) => setForm((prev) => ({ ...prev, dueDate: event.target.value }))}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <CalendarMonth color="action" />
+                  </InputAdornment>
+                )
+              }}
             />
             <TextField
               label="Valor original"
@@ -647,6 +744,13 @@ export function TitlesPage() {
               error={Boolean(formErrors.amountOriginal)}
               helperText={formErrors.amountOriginal}
               onChange={(event) => setForm((prev) => ({ ...prev, amountOriginal: Number(event.target.value) }))}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Paid color="action" />
+                  </InputAdornment>
+                )
+              }}
             />
           </Stack>
         </DialogContent>

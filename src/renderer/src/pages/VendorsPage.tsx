@@ -21,6 +21,7 @@ import { useNavigate } from "react-router-dom";
 import { financeApi } from "../api/financeApi";
 import { useToast } from "../app/ToastProvider";
 import { Money } from "../components/Money";
+import { formatDoc } from "../utils/formatters";
 import { BankAccount, Entry, Title, Vendor, VendorDetail } from "../types";
 
 function dateOnly(value?: string | null) {
@@ -107,7 +108,22 @@ export function VendorsPage() {
   const vendorColumns = React.useMemo<GridColDef[]>(
     () => [
       { field: "name", headerName: "Nome", flex: 1, minWidth: 200 },
-      { field: "doc", headerName: "Documento", width: 160 },
+      {
+        field: "doc",
+        headerName: "Documento",
+        width: 180,
+        renderCell: (params) => {
+          const formatted = formatDoc(params.value as string | null);
+          if (!formatted) {
+            return "";
+          }
+          return (
+            <Typography variant="body2" noWrap>
+              {formatted}
+            </Typography>
+          );
+        }
+      },
       {
         field: "defaultBankAccountId",
         headerName: "Banco padrao",
@@ -125,7 +141,7 @@ export function VendorsPage() {
   const titlesColumns = React.useMemo<GridColDef[]>(
     () => [
       { field: "personName", headerName: "Fornecedor", flex: 1, minWidth: 180 },
-      { field: "history", headerName: "Historico", flex: 1, minWidth: 200 },
+      { field: "history", headerName: "Histórico", flex: 1, minWidth: 200 },
       {
         field: "dueDate",
         headerName: "Vencimento",
@@ -223,7 +239,18 @@ export function VendorsPage() {
                   label="Documento"
                   fullWidth
                   value={form.doc}
-                  onChange={(event) => setForm((prev: { name: string; doc: string; defaultBankAccountId: string }) => ({ ...prev, doc: event.target.value }))}
+                  onChange={(event) =>
+                    setForm((prev: { name: string; doc: string; defaultBankAccountId: string }) => ({
+                      ...prev,
+                      doc: event.target.value
+                    }))
+                  }
+                  onBlur={() =>
+                    setForm((prev: { name: string; doc: string; defaultBankAccountId: string }) => ({
+                      ...prev,
+                      doc: formatDoc(prev.doc)
+                    }))
+                  }
                 />
                 <FormControl fullWidth>
                   <InputLabel>Banco padrao</InputLabel>
@@ -264,7 +291,7 @@ export function VendorsPage() {
 
               <Box>
                 <Typography variant="subtitle1" gutterBottom>
-                  Historico de pagamentos
+                  Histórico de pagamentos
                 </Typography>
                 <DataGrid
                   autoHeight
