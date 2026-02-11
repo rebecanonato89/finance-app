@@ -62,12 +62,7 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
   ];
   const historyItem = { label: "Históricos", icon: <History />, path: "/history" };
   const settingsItem = { label: "Configurações", icon: <SettingsOutlined />, path: "/settings" };
-  const [now, setNow] = React.useState(() => new Date());
-
-  React.useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 60 * 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const appVersion = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "0.0.0";
 
   const listItemSx = {
     color: "text.secondary",
@@ -149,7 +144,7 @@ export function AppShell({ mode, onToggleMode, searchText, onSearchChange }: App
       {!isCollapsed ? (
         <Box sx={{ px: 2, pb: 2 }}>
           <Typography variant="caption" color="text.secondary">
-            {now.toLocaleDateString("pt-BR")} {now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+            Versao {appVersion} · by rebecanonato89 · 2026
           </Typography>
         </Box>
       ) : null}
