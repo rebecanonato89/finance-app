@@ -82,7 +82,7 @@ export function TitlesPage() {
   const [titles, setTitles] = useState<Title[]>([]);
   const [loading, setLoading] = useState(false);
   const [typeFilter, setTypeFilter] = useState<TitleType | "ALL">("ALL");
-  const [statusFilter, setStatusFilter] = useState<TitleStatus | "">("");
+  const [statusFilter, setStatusFilter] = useState<TitleStatus | "ALL">("ALL");
   const [companyFilter, setCompanyFilter] = useState("ALL");
   const [overdueOnly, setOverdueOnly] = useState(false);
   const [dueFrom, setDueFrom] = useState("");
@@ -123,7 +123,7 @@ export function TitlesPage() {
       const [list, dashboard, balances, companyList] = await Promise.all([
         financeApi.listTitles({
           type: typeFilter === "ALL" ? undefined : typeFilter,
-          status: statusFilter || undefined,
+          status: statusFilter === "ALL" ? undefined : statusFilter,
           companyName: companyFilter === "ALL" ? undefined : companyFilter
         }),
         financeApi.getDashboardSummary({ companyName: companyFilter === "ALL" ? undefined : companyFilter }),
@@ -521,9 +521,9 @@ export function TitlesPage() {
               <Select
                 label="Status"
                 value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value as TitleStatus | "")}
+                onChange={(event) => setStatusFilter((event.target.value as TitleStatus | "ALL") ?? "ALL")}
               >
-                <MenuItem value="">Todos</MenuItem>
+                <MenuItem value="ALL">Todos</MenuItem>
                 <MenuItem value={TitleStatus.ABERTO}>Aberto</MenuItem>
                 <MenuItem value={TitleStatus.PARCIAL}>Parcial</MenuItem>
                 <MenuItem value={TitleStatus.QUITADO}>Quitado</MenuItem>
