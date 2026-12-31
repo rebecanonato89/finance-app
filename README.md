@@ -133,3 +133,11 @@ A UI acessa apenas `window.financeApi` via preload:
 ## Observacoes
 - Fonte de verdade: `docs/requisitos.md` e `PRD.md`.
 - Nao ha acesso direto ao DB pelo renderer.
+
+## Status
+
+Projeto encerrado: **não será mais atualizado**. Fica aqui como registro de estudo e portfólio. As dependências deixam de receber correções de segurança; não use em produção sem atualizá-las.
+
+## Uso de IA
+
+O código **não foi gerado por IA**. Foi usado apenas autocomplete no editor. Este README foi escrito com ajuda de IA.
