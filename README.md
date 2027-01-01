@@ -136,7 +136,7 @@ A UI acessa apenas `window.financeApi` via preload:
 
 ## Status
 
-Projeto encerrado: **não será mais atualizado**. Fica aqui como registro de estudo e portfólio. As dependências deixam de receber correções de segurança; não use em produção sem atualizá-las.
+**Em uso.** A última versão roda em produção local, na máquina de uma usuária da área financeira/contábil, para registrar entradas e saídas.
 
 ## Uso de IA
 
